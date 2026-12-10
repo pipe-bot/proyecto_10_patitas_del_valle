@@ -1,0 +1,58 @@
+/* Estilos propios de Patitas del Valle; se suman a Bootstrap. */
+body {
+  background-color: #fbf7f2;
+}
+
+.barra-patitas {
+  background-color: #2f5d50;
+}
+
+.portada {
+  background: linear-gradient(135deg, #2f5d50, #6aa390);
+  color: #ffffff;
+  border-radius: 1rem;
+  padding: 3rem 2rem;
+}
+
+.tarjeta-producto,
+.tarjeta-servicio {
+  border: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: transform 0.15s ease;
+}
+
+.tarjeta-producto:hover,
+.tarjeta-servicio:hover {
+  transform: translateY(-3px);
+}
+
+.imagen-producto {
+  height: 180px;
+  object-fit: cover;
+  background-color: #e8efe9;
+}
+
+.sin-imagen {
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  background-color: #e8efe9;
+}
+
+.precio {
+  color: #2f5d50;
+  font-weight: 700;
+}
+
+.etiqueta {
+  background-color: #2f5d50;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.pie-patitas {
+  background-color: #2f5d50;
+  color: #e8efe9;
+}
