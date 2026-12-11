@@ -23,6 +23,18 @@
         </ul>
         <ul class="navbar-nav ms-auto align-items-lg-center">
           {# menu-carrito #}
+          {% if user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'inicio' %}">👤 {{ user.first_name|default:user.username }}</a></li>
+          <li class="nav-item">
+            <form method="post" action="{% url 'logout' %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-light ms-lg-2" type="submit">Cerrar sesión</button>
+            </form>
+          </li>
+          {% else %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Ingresar</a></li>
+          <li class="nav-item"><a class="btn btn-sm btn-light ms-lg-2" href="{% url 'registro' %}">Crear cuenta</a></li>
+          {% endif %}
           {# menu-derecha #}
         </ul>
       </div>
