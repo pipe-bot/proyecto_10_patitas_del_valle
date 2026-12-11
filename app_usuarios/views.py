@@ -3,6 +3,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
@@ -29,12 +30,25 @@ def validar_registro(datos, password, password2):
         errores.append("El nombre es obligatorio.")
 
     correo = datos["email"]
-    if "@" not in correo or "." not in correo.split("@")[-1]:
+    try:
+        validate_email(correo)
+    except ValidationError:
         errores.append("El correo electrónico no es válido.")
-    elif User.objects.filter(email__iexact=correo).exists():
-        errores.append("Ya existe una cuenta con ese correo electrónico.")
+    else:
+        if User.objects.filter(email__iexact=correo).exists():
+            errores.append("Ya existe una cuenta con ese correo electrónico.")
 
-    if datos["telefono"] and not datos["telefono"].isdigit():
+    for campo, etiqueta, limite in (
+        ("first_name", "El nombre", 150),
+        ("last_name", "El apellido", 150),
+        ("telefono", "El teléfono", 15),
+        ("direccion", "La dirección", 200),
+        ("barrio", "El barrio", 80),
+    ):
+        if len(datos[campo]) > limite:
+            errores.append(f"{etiqueta} no puede superar {limite} caracteres.")
+
+    if datos["telefono"] and not (datos["telefono"].isascii() and datos["telefono"].isdecimal()):
         errores.append("El teléfono debe contener solo números.")
 
     if password != password2:
