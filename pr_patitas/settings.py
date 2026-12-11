@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import os
 from pathlib import Path
 from django.contrib.messages import constants as mensajes
 
@@ -20,13 +21,25 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-+j54grp0v++1zc)b)nqcs1lo4()=37ii#ta-fdkae7s6&l=@q&'
+IS_RENDER = os.environ.get("RENDER") == "true"
+DEBUG = not IS_RENDER and os.environ.get("DEBUG", "true").lower() == "true"
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+SECRET_KEY = os.environ.get("SECRET_KEY")
+if not SECRET_KEY:
+    if not DEBUG:
+        raise RuntimeError("Defina SECRET_KEY para ejecutar Django con DEBUG desactivado.")
+    SECRET_KEY = "patitas-del-valle-clave-exclusiva-del-entorno-local-sin-secreto"
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
+render_hostname = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+if render_hostname:
+    ALLOWED_HOSTS.append(render_hostname)
+    CSRF_TRUSTED_ORIGINS = [f"https://{render_hostname}"]
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 3600
 
 
 # Application definition
@@ -78,12 +91,27 @@ WSGI_APPLICATION = 'pr_patitas.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+database_url = os.environ.get("DATABASE_URL")
+if IS_RENDER and not database_url:
+    raise RuntimeError("Defina DATABASE_URL con la cadena de PostgreSQL de Neon.")
+
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": BASE_DIR / "db.sqlite3",
     }
 }
+
+if database_url:
+    import dj_database_url
+
+    DATABASES["default"] = dj_database_url.parse(
+        database_url, conn_max_age=300, conn_health_checks=True,
+    )
+    if IS_RENDER:
+        if DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
+            raise RuntimeError("DATABASE_URL debe apuntar a PostgreSQL en Render.")
+        DATABASES["default"].setdefault("OPTIONS", {}).setdefault("sslmode", "require")
 
 
 # Password validation
@@ -120,7 +148,16 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+if not DEBUG:
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+    STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    }
+
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
