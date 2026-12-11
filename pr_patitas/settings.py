@@ -129,6 +129,6 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-
-
 MESSAGE_TAGS = {mensajes.ERROR: "danger"}
+LOGIN_URL = "/usuarios/login/"
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 7
