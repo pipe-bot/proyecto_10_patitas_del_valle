@@ -40,7 +40,7 @@
 </div>
 
 <div class="d-flex gap-2">
-  {# boton-confirmar #}
+  <a class="btn btn-success" href="{% url 'confirmar_pedido' %}">Confirmar pedido</a>
   <a class="btn btn-outline-secondary" href="{% url 'lista_productos' %}">Seguir comprando</a>
   <form method="post" action="{% url 'vaciar_carrito' %}">
     {% csrf_token %}

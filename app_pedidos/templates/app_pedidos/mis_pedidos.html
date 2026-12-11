@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Mis pedidos{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-3">Mis pedidos</h1>
+
+{% if pedidos %}
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead><tr><th>N.º</th><th>Fecha</th><th>Estado</th><th>Total</th><th></th></tr></thead>
+    <tbody>
+      {% for pedido in pedidos %}
+      <tr>
+        <td>#{{ pedido.id }}</td>
+        <td>{{ pedido.creado_en|date:"d/m/Y H:i" }}</td>
+        <td><span class="badge etiqueta">{{ pedido.get_estado_display }}</span></td>
+        <td>${{ pedido.total|floatformat:0 }}</td>
+        <td><a class="btn btn-sm btn-outline-success" href="{% url 'detalle_pedido' pedido.id %}">Ver detalle</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="alert alert-light border">Aún no tiene pedidos. <a href="{% url 'lista_productos' %}">Comience a comprar</a>.</div>
+{% endif %}
+{% endblock %}
