@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Servicios{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-3">Servicios para mascotas</h1>
+<div class="row g-3">
+  {% for servicio in servicios %}
+  <div class="col-sm-6 col-lg-4">
+    <article class="card h-100">
+      <div class="card-body">
+        <span class="badge etiqueta mb-2">{{ servicio.get_tipo_display }}</span>
+        <h2 class="h5">{{ servicio.nombre }}</h2>
+        <p>{{ servicio.descripcion }}</p>
+        <p class="mb-0"><strong class="precio">${{ servicio.precio|floatformat:0 }}</strong> · {{ servicio.duracion_minutos }} min</p>
+      </div>
+      {# boton-agendar #}
+    </article>
+  </div>
+  {% empty %}
+  <p>No hay servicios disponibles por el momento.</p>
+  {% endfor %}
+</div>
+{% endblock %}
