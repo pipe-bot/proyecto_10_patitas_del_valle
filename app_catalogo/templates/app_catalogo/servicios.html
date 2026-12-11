@@ -14,7 +14,9 @@
         <p>{{ servicio.descripcion }}</p>
         <p class="mb-0"><strong class="precio">${{ servicio.precio|floatformat:0 }}</strong> · {{ servicio.duracion_minutos }} min</p>
       </div>
-      {# boton-agendar #}
+      <div class="card-footer bg-transparent border-0">
+        <a class="btn btn-sm btn-success" href="{% url 'agendar' servicio.id %}">Agendar cita</a>
+      </div>
     </article>
   </div>
   {% empty %}

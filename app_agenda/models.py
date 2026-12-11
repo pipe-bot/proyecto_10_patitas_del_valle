@@ -23,6 +23,13 @@ class Cita(models.Model):
 
     class Meta:
         ordering = ["fecha_hora"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["servicio", "fecha_hora"],
+                condition=~models.Q(estado="CANCELADA"),
+                name="agenda_cupo_activo_unico",
+            )
+        ]
 
     def __str__(self):
         return f"{self.servicio.nombre} - {self.mascota.nombre} - {self.fecha_hora:%d/%m/%Y %H:%M}"

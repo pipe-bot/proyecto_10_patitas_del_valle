@@ -14,6 +14,7 @@ urlpatterns = [
     path('usuarios/', include('app_usuarios.urls')),
     path('catalogo/', include('app_catalogo.urls')),
     path('tienda/', include('app_pedidos.urls')),
+    path('agenda/', include('app_agenda.urls')),
 ]
 
 if settings.DEBUG:
