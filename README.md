@@ -21,7 +21,7 @@ Tienda en línea con agenda de servicios para mascotas en Cali. Proyecto integra
 python manage.py test
 
 ## Sitio publicado
-
+https://proyecto-10-patitas-del-valle.onrender.com/
 
 ## Autor
-Andrés Guevara – Ficha [3232516]
+Andrés Guevara – Ficha 3232516
