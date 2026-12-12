@@ -1,0 +1,5 @@
+{% load static %}
+{% static ruta as respaldo %}
+<img class="{{ estilo }}" loading="lazy" alt="{{ objeto.nombre }}"
+     {% if objeto.imagen %}src="{{ objeto.imagen.url }}" onerror="this.onerror=null;this.src='{{ respaldo }}'"
+     {% else %}src="{{ respaldo }}"{% endif %}>
