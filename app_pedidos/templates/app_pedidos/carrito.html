@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load fotos %}
 
 {% block titulo %}Carrito{% endblock %}
 
@@ -14,7 +15,7 @@
     <tbody>
       {% for item in items %}
       <tr>
-        <td><a href="{% url 'detalle_producto' item.producto.id %}">{{ item.producto.nombre }}</a></td>
+        <td><a href="{% url 'detalle_producto' item.producto.id %}">{% foto item.producto "foto-mini rounded me-2" %}{{ item.producto.nombre }}</a></td>
         <td>${{ item.producto.precio|floatformat:0 }}</td>
         <td>
           <form class="d-flex gap-1" method="post" action="{% url 'actualizar_carrito' item.producto.id %}">

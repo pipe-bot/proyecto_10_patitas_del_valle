@@ -1,0 +1,13 @@
+<script>
+  // Ocultar la copia en memoria antes de que el navegador la congele.
+  window.addEventListener("pagehide", function (evento) {
+    if (evento.persisted) document.documentElement.hidden = true;
+  });
+  window.addEventListener("pageshow", function (evento) {
+    if (!evento.persisted) return;
+    // Volver a consultar la sesión por GET sin reenviar formularios.
+    const destino = new URL(window.location.href);
+    destino.hash = "";
+    window.location.replace(destino.href);
+  });
+</script>

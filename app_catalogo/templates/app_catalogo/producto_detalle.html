@@ -1,15 +1,12 @@
 {% extends 'base.html' %}
+{% load fotos %}
 
 {% block titulo %}{{ producto.nombre }}{% endblock %}
 
 {% block contenido %}
 <div class="row g-4">
   <div class="col-md-5">
-    {% if producto.imagen %}
-    <img class="img-fluid rounded" src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}">
-    {% else %}
-    <div class="sin-imagen rounded">🦴</div>
-    {% endif %}
+    {% foto producto "img-fluid rounded w-100" %}
   </div>
   <div class="col-md-7">
     <span class="badge etiqueta mb-2">{{ producto.categoria.nombre }}</span>
