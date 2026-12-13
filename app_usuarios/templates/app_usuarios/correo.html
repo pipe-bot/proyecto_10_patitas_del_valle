@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es"><body style="margin:0;background:#edf4ef;font-family:Arial,sans-serif;color:#203c32">
+<div style="max-width:520px;margin:28px auto;background:white;border-radius:16px;overflow:hidden">
+  <div style="padding:22px 30px;background:#245342;color:white;font-size:21px;font-weight:bold">Patitas del Valle</div>
+  <div style="padding:12px 30px 28px;line-height:1.5">
+    <h1 style="font-size:24px">{{ titulo }}</h1>
+    {% if enlace %}
+    <p>Estás a un paso de registrar a tus mascotas y reservar sus citas. Abre el enlace y confirma que tú solicitaste la cuenta.</p>
+    <p style="margin:28px 0"><a href="{{ enlace }}" style="display:inline-block;background:#245342;color:white;border-radius:8px;padding:12px 22px;text-decoration:none;font-weight:bold">Confirmar mi cuenta</a></p>
+    <p>También puedes escribir este código en la pantalla de registro.</p>
+    {% else %}
+    <p>Escribe este código en la ventana donde solicitaste el acceso.</p>
+    {% endif %}
+    <div style="padding:14px;text-align:center;font-size:28px;font-weight:bold;letter-spacing:6px;background:#edf4ef;border-radius:10px">{{ codigo }}</div>
+    <p style="font-size:14px">La verificación vence en 5 minutos y solo se puede usar una vez.</p>
+    <p style="color:#52685e;font-size:13px">Si no hiciste esta solicitud, ignora el mensaje. Nunca compartas tu código ni reenvíes este correo.</p>
+  </div>
+</div></body></html>

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block titulo %}Confirmar cuenta{% endblock %}
+{% block contenido %}
+<div class="mx-auto py-4" style="max-width: 520px">
+  <h1 class="h3">Confirma tu cuenta</h1>
+  {% if invalido %}
+    <p role="alert">El enlace venció, ya fue usado o no es válido.</p>
+    <a href="{% url 'login' %}">Iniciar sesión</a> · <a href="{% url 'registro' %}">Volver al registro</a>
+  {% else %}
+    <p>Confirma solo si tú completaste el registro en Patitas del Valle. Si otra persona lo solicitó, cierra esta ventana.</p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" id="token-alta" name="token">
+      <button class="btn btn-success" type="submit" id="confirmar" disabled>Confirmar mi cuenta</button>
+    </form>
+    <p id="alternativa" class="mt-3">Si el botón está desactivado, usa el código del correo en la ventana de registro.</p>
+    <script>
+      const tokenAlta = location.hash.slice(1);
+      history.replaceState(null, "", location.pathname);
+      if (/^[a-f0-9]{64}[.][a-f0-9]{64}$/.test(tokenAlta)) {
+        document.getElementById("token-alta").value = tokenAlta;
+        document.getElementById("confirmar").disabled = false;
+        document.getElementById("alternativa").hidden = true;
+      }
+    </script>
+  {% endif %}
+</div>
+{% endblock %}

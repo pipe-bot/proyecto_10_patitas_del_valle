@@ -1,0 +1,7 @@
+<div hidden aria-hidden="true">
+  <label>Deje este campo vacío<input name="sitio_contacto" type="text" tabindex="-1" autocomplete="off"></label>
+</div>
+{% if turnstile_publica %}
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <div class="cf-turnstile my-2" data-sitekey="{{ turnstile_publica }}" data-action="{{ accion }}" data-size="flexible"></div>
+{% endif %}

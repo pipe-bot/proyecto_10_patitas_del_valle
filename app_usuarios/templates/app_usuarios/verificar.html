@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block titulo %}Verificación de seguridad{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-md-5">
+<h1 class="h3">Verificación de correo</h1>
+{% if alta %}<p>Abra el enlace del correo o use el código aquí. Solo necesita una de las dos opciones.</p>{% endif %}
+<p>Ingrese el código de seis dígitos enviado a su correo. Es de un solo uso y vence en cinco minutos.</p>
+{% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+<form method="post">{% csrf_token %}
+<label for="codigo" class="form-label">Código de seguridad</label>
+<input class="form-control mb-3" type="text" id="codigo" name="codigo" required pattern="[0-9]{6}" maxlength="6" inputmode="numeric" autocomplete="one-time-code" autofocus>
+<button class="btn btn-success" type="submit">Verificar</button>
+{% if alta %}<a class="btn btn-link" href="{% url 'registro' %}">Volver al registro</a>{% endif %}
+<a class="btn btn-link" href="{% url 'login' %}">Volver al inicio de sesión</a>
+</form></div></div>
+{% endblock %}

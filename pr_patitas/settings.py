@@ -32,8 +32,9 @@ if not SECRET_KEY:
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
 render_hostname = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+ORIGEN_PUBLICO = f"https://{render_hostname}" if render_hostname else ""
 if render_hostname:
-    ALLOWED_HOSTS.append(render_hostname)
+    ALLOWED_HOSTS = [render_hostname] if IS_RENDER else [*ALLOWED_HOSTS, render_hostname]
     CSRF_TRUSTED_ORIGINS = [f"https://{render_hostname}"]
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = True
@@ -45,7 +46,7 @@ if render_hostname:
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
+    'pr_patitas.apps.PanelConfig',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
@@ -64,6 +65,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'pr_patitas.middleware.ControlIngreso',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -81,6 +83,8 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'app_pedidos.context_processors.datos_carrito',
+                'app_usuarios.permisos.menu_admin',
+                'app_usuarios.antibot.contexto',
             ],
         },
     },
@@ -100,6 +104,8 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
+        # Esperar el turno de escritura antes de leer y actualizar los contadores.
+        "OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 15},
     }
 }
 
@@ -170,5 +176,31 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 MESSAGE_TAGS = {mensajes.ERROR: "danger"}
 LOGIN_URL = "/usuarios/login/"
-SESSION_COOKIE_AGE = 60 * 60 * 24 * 7
 USE_THOUSAND_SEPARATOR = True
+
+
+# Nueva cookie para obligar a las sesiones anteriores a pasar por la verificación.
+SESSION_COOKIE_NAME = 'patitas_sesion_v2'
+SESSION_COOKIE_AGE = 60 * 60 * 4
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SAMESITE = 'Lax'
+X_FRAME_OPTIONS = 'DENY'
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = 'same-origin'
+AUTH_PASSWORD_VALIDATORS[1]['OPTIONS'] = {'min_length': 12}
+PASSWORD_RESET_TIMEOUT = 900
+RESEND_API_KEY = os.environ.get('RESEND_API_KEY', '')
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'Patitas del Valle <no-reply@localhost>')
+EMAIL_BACKEND = ('django.core.mail.backends.console.EmailBackend'
+                 if DEBUG and not RESEND_API_KEY else 'pr_patitas.email_backend.ResendBackend')
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = 31536000
+
+VERIFICAR_CORREO = os.environ.get("VERIFICAR_CORREO", "true").lower() == "true"
+
+TURNSTILE_SITE_KEY = os.environ.get("TURNSTILE_SITE_KEY", "").strip()
+TURNSTILE_SECRET_KEY = os.environ.get("TURNSTILE_SECRET_KEY", "").strip()

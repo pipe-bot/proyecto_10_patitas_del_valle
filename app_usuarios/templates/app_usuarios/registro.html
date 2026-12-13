@@ -8,46 +8,52 @@
     <h1 class="h3 mb-3">Crear cuenta de cliente</h1>
     {% include 'incluidos/errores.html' %}
 
+    <p class="text-muted">Todos los campos son obligatorios.</p>
     <form method="post">
       {% csrf_token %}
       <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label" for="first_name">Nombre</label>
-          <input class="form-control" type="text" id="first_name" name="first_name" value="{{ datos.first_name }}" required>
+          <input class="form-control" type="text" id="first_name" name="first_name" maxlength="150" pattern="\S+" title="No se permiten espacios." value="{{ datos.first_name }}" required>
         </div>
         <div class="col-md-6">
           <label class="form-label" for="last_name">Apellido</label>
-          <input class="form-control" type="text" id="last_name" name="last_name" value="{{ datos.last_name }}">
+          <input class="form-control" type="text" id="last_name" name="last_name" maxlength="150" pattern="\S+" title="No se permiten espacios." value="{{ datos.last_name }}" required>
         </div>
         <div class="col-md-6">
           <label class="form-label" for="username">Nombre de usuario</label>
-          <input class="form-control" type="text" id="username" name="username" value="{{ datos.username }}" required>
+          <input class="form-control" type="text" id="username" name="username" maxlength="150" pattern="\S+" title="No se permiten espacios." value="{{ datos.username }}" required>
         </div>
         <div class="col-md-6">
           <label class="form-label" for="email">Correo electrónico</label>
-          <input class="form-control" type="email" id="email" name="email" value="{{ datos.email }}" required>
+          <input class="form-control" type="text" inputmode="email" id="email" name="email" maxlength="254" pattern="\S+" title="No se permiten espacios." value="{{ datos.email }}" required>
         </div>
         <div class="col-md-6">
-          <label class="form-label" for="telefono">Teléfono (solo números)</label>
-          <input class="form-control" type="text" id="telefono" name="telefono" value="{{ datos.telefono }}">
+          <label class="form-label" for="email2">Repita el correo electrónico</label>
+          <input class="form-control" type="text" inputmode="email" id="email2" name="email2" pattern="\S+" title="No se permiten espacios." value="{{ datos.email2 }}" maxlength="254" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="telefono">Teléfono</label>
+          <input class="form-control" type="text" id="telefono" name="telefono" value="{{ datos.telefono }}" inputmode="numeric" pattern="[0-9]{7,15}" minlength="7" maxlength="15" required>
         </div>
         <div class="col-md-6">
           <label class="form-label" for="barrio">Barrio</label>
-          <input class="form-control" type="text" id="barrio" name="barrio" value="{{ datos.barrio }}">
+          <input class="form-control" type="text" id="barrio" name="barrio" maxlength="80" required pattern="\S+(?: \S+)*" title="Use un solo espacio entre palabras." value="{{ datos.barrio }}">
         </div>
         <div class="col-12">
           <label class="form-label" for="direccion">Dirección de entrega</label>
-          <input class="form-control" type="text" id="direccion" name="direccion" value="{{ datos.direccion }}">
+          <input class="form-control" type="text" id="direccion" name="direccion" maxlength="200" required pattern="\S+(?: \S+)*" title="Use un solo espacio entre palabras." value="{{ datos.direccion }}">
         </div>
         <div class="col-md-6">
-          <label class="form-label" for="password">Contraseña</label>
-          <input class="form-control" type="password" id="password" name="password" required>
+          <label class="form-label" for="password">Contraseña (mínimo 12 caracteres)</label>
+          <input class="form-control" type="password" id="password" name="password" pattern="\S+" title="No se permiten espacios." minlength="12" maxlength="256" autocomplete="new-password" required>
         </div>
         <div class="col-md-6">
           <label class="form-label" for="password2">Repita la contraseña</label>
-          <input class="form-control" type="password" id="password2" name="password2" required>
+          <input class="form-control" type="password" id="password2" name="password2" pattern="\S+" title="No se permiten espacios." minlength="12" maxlength="256" autocomplete="new-password" required>
         </div>
       </div>
+      {% include "incluidos/antibot.html" with accion="registro" %}
       <button class="btn btn-success mt-3" type="submit">Crear cuenta</button>
       <a class="btn btn-link mt-3" href="{% url 'login' %}">Ya tengo cuenta</a>
     </form>

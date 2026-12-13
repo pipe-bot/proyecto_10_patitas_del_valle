@@ -27,9 +27,16 @@
           {# menu-izquierda #}
           <li class="nav-item"><a class="nav-link" href="{% url 'lista_productos' %}">Productos</a></li>
           <li class="nav-item"><a class="nav-link" href="{% url 'lista_servicios' %}">Servicios</a></li>
-          {% if perms.app_catalogo.change_producto %}
+          {% if mostrar_panel %}
           <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Administración</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'inicializar' %}">Cargar datos de ejemplo</a></li>
+          {% endif %}
+          {% if mostrar_carga %}
+          <li class="nav-item">
+            <form method="post" action="{% url 'inicializar' %}">
+              {% csrf_token %}
+              <button class="btn nav-link" type="submit">Cargar datos de ejemplo</button>
+            </form>
+          </li>
           {% endif %}
         </ul>
         <ul class="navbar-nav ms-auto align-items-lg-center">

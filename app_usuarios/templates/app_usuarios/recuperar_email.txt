@@ -1,0 +1,4 @@
+Solicitaste restablecer la contraseña de Patitas del Valle.
+Abre este enlace de un solo uso, válido durante 15 minutos:
+{{ protocol }}://{{ domain }}{% url 'password_reset_confirm' uidb64=uid token=token %}
+Si no lo solicitaste, ignora el mensaje.

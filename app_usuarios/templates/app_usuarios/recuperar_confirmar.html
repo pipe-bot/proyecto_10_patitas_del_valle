@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block contenido %}<h1 class="h3">Nueva contraseña</h1>{% if validlink %}<form method="post" class="col-md-6">{% csrf_token %}{{ form.as_p }}<button class="btn btn-success">Cambiar contraseña</button></form>{% else %}<p>El enlace es inválido o ha vencido.</p><a href="{% url 'password_reset' %}">Solicitar otro enlace</a>{% endif %}{% endblock %}

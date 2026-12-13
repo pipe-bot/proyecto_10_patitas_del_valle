@@ -1,0 +1,13 @@
+{% extends "admin/login.html" %}
+{% block content %}
+  {{ block.super }}
+  <div id="control-panel" hidden>
+    {% include "incluidos/antibot.html" with accion="panel" %}
+  </div>
+  <script>
+    const controlPanel = document.getElementById("control-panel");
+    const formularioPanel = document.getElementById("login-form");
+    formularioPanel.insertBefore(controlPanel, formularioPanel.querySelector(".submit-row"));
+    controlPanel.hidden = false;
+  </script>
+{% endblock %}

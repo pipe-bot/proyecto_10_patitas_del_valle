@@ -1,3 +1,4 @@
+from app_usuarios.test_helpers import sesion_verificada
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
@@ -5,7 +6,7 @@ from django.urls import reverse
 
 class SesionTest(TestCase):
     def test_cierre_cliente(self):
-        self.client.force_login(User.objects.create_user("cliente"))
+        sesion_verificada(self.client, User.objects.create_user("cliente", "cliente@example.com"))
         self.assertRedirects(self.client.get(reverse("admin:index")),
                              "/admin/login/?next=/admin/", fetch_redirect_response=False)
         self.assertRedirects(self.client.get(reverse("inicializar")), reverse("inicio"),
@@ -22,7 +23,7 @@ class SesionTest(TestCase):
             self.assertIn("no-store", respuesta["Cache-Control"])
 
     def test_cierre_admin(self):
-        self.client.force_login(User.objects.create_superuser("admin"))
+        sesion_verificada(self.client, User.objects.create_superuser("admin", "admin@example.com"))
         panel = self.client.get(reverse("admin:index"))
         self.assertContains(panel, "pagehide")
         self.assertIn("no-store", panel["Cache-Control"])

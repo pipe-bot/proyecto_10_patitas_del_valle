@@ -1,5 +1,5 @@
 from django.contrib.auth.models import Group, User
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from .models import Perfil
@@ -10,6 +10,7 @@ DATOS_VALIDOS = {
     "last_name": "Gómez",
     "username": "laura",
     "email": "laura@correo.example",
+    "email2": "laura@correo.example",
     "telefono": "3001234567",
     "barrio": "San Fernando",
     "direccion": "Calle 5 # 38-20",
@@ -18,6 +19,7 @@ DATOS_VALIDOS = {
 }
 
 
+@override_settings(VERIFICAR_CORREO=False)
 class RegistroTests(TestCase):
     def test_registro_valido_crea_usuario_perfil_rol_y_sesion(self):
         respuesta = self.client.post(reverse("registro"), DATOS_VALIDOS)
@@ -55,6 +57,7 @@ class RegistroTests(TestCase):
         self.assertEqual(respuesta.status_code, 200)
 
 
+@override_settings(VERIFICAR_CORREO=False)
 class SesionTests(TestCase):
     def setUp(self):
         self.usuario = User.objects.create_user("carlos", "carlos@correo.example", "ClaveSegura#2026")
@@ -93,6 +96,7 @@ class SesionTests(TestCase):
         self.assertEqual(self.client.get(reverse("perfil")).status_code, 302)
 
 
+@override_settings(VERIFICAR_CORREO=False)
 class RolesTests(TestCase):
     def setUp(self):
         self.cliente_rol, self.admin_rol = crear_roles()
@@ -112,12 +116,12 @@ class RolesTests(TestCase):
 
     def test_cliente_no_puede_inicializar_datos(self):
         self.client.force_login(self.cliente)
-        respuesta = self.client.get(reverse("inicializar"))
+        respuesta = self.client.post(reverse("inicializar"))
         self.assertRedirects(respuesta, reverse("inicio"))
 
     def test_administrador_si_puede_inicializar_datos(self):
         self.client.force_login(self.admin)
-        respuesta = self.client.get(reverse("inicializar"))
+        respuesta = self.client.post(reverse("inicializar"))
         self.assertRedirects(respuesta, reverse("lista_productos"))
 
     def test_cliente_no_entra_al_panel_de_administracion(self):
@@ -129,3 +133,34 @@ class RolesTests(TestCase):
         self.client.force_login(self.admin)
         respuesta = self.client.get("/admin/app_catalogo/producto/")
         self.assertEqual(respuesta.status_code, 200)
+
+
+    def test_staff_sin_rol_no_entra(self):
+        self.cliente.is_staff = True
+        self.cliente.save()
+        self.client.force_login(self.cliente)
+        self.assertEqual(self.client.get(reverse("admin:index")).status_code, 302)
+        self.assertRedirects(self.client.post(reverse("inicializar")), reverse("inicio"))
+
+    def test_registro_no_repone_permisos_retirados(self):
+        self.admin_rol.permissions.clear()
+        self.client.post(reverse("registro"), DATOS_VALIDOS)
+        self.assertTrue(User.objects.filter(username="laura").exists())
+        self.assertFalse(self.admin_rol.permissions.exists())
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.post(reverse("inicializar")).status_code, 403)
+
+    def test_carga_solo_post_con_csrf(self):
+        from django.test import Client
+        cliente = Client(enforce_csrf_checks=True)
+        cliente.force_login(self.admin)
+        self.assertEqual(cliente.get(reverse("inicializar")).status_code, 405)
+        self.assertEqual(cliente.post(reverse("inicializar")).status_code, 403)
+
+    def test_limite_compartido_con_panel(self):
+        from app_usuarios.seguridad import permitir
+        for _ in range(10):
+            permitir("login-usuario", self.admin.username, 10)
+        for vista in ("login", "admin:login"):
+            respuesta = self.client.post(reverse(vista), {"username": self.admin.username, "password": "x"})
+            self.assertEqual(respuesta.status_code, 429)
