@@ -1,3 +1,4 @@
+from app_usuarios.test_helpers import sesion_verificada
 from datetime import timedelta
 
 from django.contrib.auth.models import User
@@ -35,18 +36,31 @@ class AgendaTests(TestCase):
         mascota = mascota or self.mascota
         return self.client.post(self.url, {"mascota": mascota.id, "fecha_hora": fecha_texto, "observaciones": ""})
 
+    def test_citas_superpuestas(self):
+        sesion_verificada(self.client, self.usuario)
+        fecha = proxima_fecha(2)
+        self.solicitar(como_texto(fecha))
+        respuesta = self.solicitar(como_texto(fecha + timedelta(minutes=30)))
+        self.assertContains(respuesta, "Ese horario ya está reservado")
+        self.assertEqual(Cita.objects.count(), 1)
+
+    def test_cita_debe_terminar_antes_del_cierre(self):
+        sesion_verificada(self.client, self.usuario)
+        self.solicitar(como_texto(proxima_fecha(2, 16, 30)))
+        self.assertFalse(Cita.objects.exists())
+
     def test_agendar_exige_iniciar_sesion(self):
         respuesta = self.client.get(self.url)
         self.assertEqual(respuesta.status_code, 302)
         self.assertIn(reverse("login"), respuesta.url)
 
     def test_sin_mascotas_se_envia_a_registrar_una(self):
-        self.client.force_login(self.otro)
+        sesion_verificada(self.client, self.otro)
         respuesta = self.client.get(self.url)
         self.assertRedirects(respuesta, reverse("nueva_mascota"))
 
     def test_cita_valida_queda_solicitada(self):
-        self.client.force_login(self.usuario)
+        sesion_verificada(self.client, self.usuario)
         respuesta = self.solicitar(como_texto(proxima_fecha(dia_semana=1)))  # martes 10:00
         self.assertRedirects(respuesta, reverse("mis_citas"))
         cita = Cita.objects.get()
@@ -54,39 +68,39 @@ class AgendaTests(TestCase):
         self.assertEqual(cita.cliente, self.usuario)
 
     def test_domingo_es_rechazado(self):
-        self.client.force_login(self.usuario)
+        sesion_verificada(self.client, self.usuario)
         respuesta = self.solicitar(como_texto(proxima_fecha(dia_semana=6)))
         self.assertContains(respuesta, "No atendemos los domingos.")
         self.assertEqual(Cita.objects.count(), 0)
 
     def test_fuera_de_horario_es_rechazado(self):
-        self.client.force_login(self.usuario)
+        sesion_verificada(self.client, self.usuario)
         respuesta = self.solicitar(como_texto(proxima_fecha(dia_semana=2, hora=19)))
         self.assertContains(respuesta, "El horario de atención es de 8:00 a.m. a 5:00 p.m.")
 
     def test_minutos_distintos_de_cero_o_treinta_son_rechazados(self):
-        self.client.force_login(self.usuario)
+        sesion_verificada(self.client, self.usuario)
         respuesta = self.solicitar(como_texto(proxima_fecha(dia_semana=2, hora=10, minuto=15)))
         self.assertContains(respuesta, "en punto o y media")
 
     def test_fecha_pasada_es_rechazada(self):
-        self.client.force_login(self.usuario)
+        sesion_verificada(self.client, self.usuario)
         ayer = timezone.localtime() - timedelta(days=1)
         respuesta = self.solicitar(como_texto(ayer))
         self.assertContains(respuesta, "al menos una hora de anticipación")
 
     def test_fecha_con_formato_invalido(self):
-        self.client.force_login(self.usuario)
+        sesion_verificada(self.client, self.usuario)
         respuesta = self.solicitar("mañana a las tres")
         self.assertContains(respuesta, "Indique una fecha y hora válidas.")
 
     def test_el_mismo_horario_no_se_puede_reservar_dos_veces(self):
         fecha = como_texto(proxima_fecha(dia_semana=3))
-        self.client.force_login(self.usuario)
+        sesion_verificada(self.client, self.usuario)
         self.solicitar(fecha)
 
         otra_mascota = Mascota.objects.create(propietario=self.otro, nombre="Luna", especie="GATO")
-        self.client.force_login(self.otro)
+        sesion_verificada(self.client, self.otro)
         respuesta = self.solicitar(fecha, mascota=otra_mascota)
 
         self.assertContains(respuesta, "Ese horario ya está reservado")
@@ -94,27 +108,39 @@ class AgendaTests(TestCase):
 
     def test_un_horario_cancelado_vuelve_a_quedar_libre(self):
         fecha = como_texto(proxima_fecha(dia_semana=4))
-        self.client.force_login(self.usuario)
+        sesion_verificada(self.client, self.usuario)
         self.solicitar(fecha)
         cita = Cita.objects.get()
         self.client.post(reverse("cancelar_cita", args=[cita.id]))
 
         otra_mascota = Mascota.objects.create(propietario=self.otro, nombre="Luna", especie="GATO")
-        self.client.force_login(self.otro)
+        sesion_verificada(self.client, self.otro)
         self.solicitar(fecha, mascota=otra_mascota)
         self.assertEqual(Cita.objects.exclude(estado="CANCELADA").count(), 1)
 
     def test_no_se_puede_agendar_con_la_mascota_de_otro_cliente(self):
-        self.client.force_login(self.otro)
+        sesion_verificada(self.client, self.otro)
         Mascota.objects.create(propietario=self.otro, nombre="Luna", especie="GATO")
         respuesta = self.solicitar(como_texto(proxima_fecha(dia_semana=1)), mascota=self.mascota)
         self.assertContains(respuesta, "Seleccione una de sus mascotas.")
         self.assertEqual(Cita.objects.count(), 0)
 
     def test_cancelar_cita_ajena_da_404(self):
-        self.client.force_login(self.usuario)
+        sesion_verificada(self.client, self.usuario)
         self.solicitar(como_texto(proxima_fecha(dia_semana=1)))
         cita = Cita.objects.get()
 
-        self.client.force_login(self.otro)
+        sesion_verificada(self.client, self.otro)
         self.assertEqual(self.client.post(reverse("cancelar_cita", args=[cita.id])).status_code, 404)
+
+
+    def test_panel_no_reabre_cita_cancelada(self):
+        cita = Cita.objects.create(cliente=self.usuario, mascota=self.mascota, servicio=self.servicio,
+                                   fecha_hora=proxima_fecha(2), estado="CANCELADA")
+        admin = User.objects.create_superuser("admin", "admin@example.com")
+        sesion_verificada(self.client, admin)
+        url = reverse("admin:app_agenda_cita_change", args=[cita.pk])
+        respuesta = self.client.post(url, {"estado": "CONFIRMADA"})
+        self.assertContains(respuesta, "no se puede reabrir")
+        cita.refresh_from_db()
+        self.assertEqual(cita.estado, "CANCELADA")
