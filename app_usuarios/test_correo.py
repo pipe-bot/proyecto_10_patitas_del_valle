@@ -118,8 +118,14 @@ class SesionTests(TestCase):
         entrada = self.client.get(reverse('admin:index'), follow=True)
         self.assertTemplateUsed(entrada, 'admin/login.html')
         self.assertContains(entrada, 'name="username"')
+        destino = reverse('admin:index')
+        self.assertContains(entrada, f'<input type="hidden" name="next" value="{destino}">', html=True)
         admin = User.objects.create_superuser('root', 'root@correo.example', 'ClaveSegura#2026')
-        respuesta = self.client.post(reverse('admin:login'), {'username': admin.username, 'password': 'ClaveSegura#2026'})
+        respuesta = self.client.post(reverse('admin:login'), {
+            'username': admin.username,
+            'password': 'ClaveSegura#2026',
+            'next': destino,
+        })
         self.assertRedirects(respuesta, reverse('admin:index'))
         self.assertFalse(mail.outbox)
         self.assertEqual(self.client.session['_auth_user_id'], str(admin.pk))
