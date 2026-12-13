@@ -2,7 +2,11 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 
-from app_usuarios.permisos import crear_roles, solo_administradores
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.views.decorators.http import require_POST
+
+from app_usuarios.permisos import crear_roles, solo_administradores, puede_inicializar
 
 from .models import Categoria, Producto, Servicio
 
@@ -14,7 +18,7 @@ def lista_productos(request):
     categoria_id = request.GET.get("categoria", "")
     busqueda = request.GET.get("q", "").strip()
 
-    if categoria_id.isdigit():
+    if len(categoria_id) <= 18 and categoria_id.isascii() and categoria_id.isdecimal():
         productos = productos.filter(categoria_id=int(categoria_id))
     if busqueda:
         productos = productos.filter(nombre__icontains=busqueda)
@@ -40,11 +44,15 @@ def lista_servicios(request):
 
 @login_required
 @solo_administradores
+@require_POST
+@transaction.atomic
 def inicializar(request):
     """Carga datos de ejemplo (categorías, productos y servicios) y crea los roles.
 
     Es seguro ejecutarla varias veces: usa get_or_create, así que no duplica registros.
     """
+    if not puede_inicializar(request.user):
+        raise PermissionDenied
     crear_roles()
 
     categorias = {}

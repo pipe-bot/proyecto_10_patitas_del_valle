@@ -1,3 +1,4 @@
+from app_usuarios.test_helpers import sesion_verificada
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
@@ -52,10 +53,10 @@ class CatalogoTests(TestCase):
 class InicializarTests(TestCase):
     def test_cargar_datos_dos_veces_no_duplica(self):
         administrador = User.objects.create_superuser("root", "root@correo.example", "ClaveSegura#2026")
-        self.client.force_login(administrador)
+        sesion_verificada(self.client, administrador)
 
-        self.client.get(reverse("inicializar"))
-        self.client.get(reverse("inicializar"))
+        self.client.post(reverse("inicializar"))
+        self.client.post(reverse("inicializar"))
 
         self.assertEqual(Categoria.objects.count(), 4)
         self.assertEqual(Producto.objects.count(), 12)
