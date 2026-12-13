@@ -194,6 +194,23 @@ RESEND_API_KEY = os.environ.get('RESEND_API_KEY', '')
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'Patitas del Valle <no-reply@localhost>')
 EMAIL_BACKEND = ('django.core.mail.backends.console.EmailBackend'
                  if DEBUG and not RESEND_API_KEY else 'pr_patitas.email_backend.ResendBackend')
+
+# El archivo de OAuth solo se usa al pedirlo explícitamente en desarrollo.
+_gmail = os.environ
+if DEBUG and not IS_RENDER and os.environ.get("PATITAS_GMAIL_LOCAL") == "1":
+    from pathlib import Path
+    _archivo = Path(os.environ["LOCALAPPDATA"]) / "PatitasDelValle" / "gmail.env"
+    with _archivo.open(encoding="utf-8") as _entrada:
+        _gmail = dict(linea.strip().split("=", 1) for linea in _entrada if "=" in linea)
+
+GMAIL_CLIENT_ID = _gmail.get("GMAIL_CLIENT_ID", "").strip()
+GMAIL_CLIENT_SECRET = _gmail.get("GMAIL_CLIENT_SECRET", "").strip()
+GMAIL_REFRESH_TOKEN = _gmail.get("GMAIL_REFRESH_TOKEN", "").strip()
+if any((GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN)):
+    EMAIL_BACKEND = "pr_patitas.gmail_backend.GmailBackend"
+    DEFAULT_FROM_EMAIL = os.environ.get(
+        "DEFAULT_FROM_EMAIL", "Patitas del Valle <patitasdelvalle.cali@gmail.com>"
+    )
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True

@@ -10,7 +10,10 @@ def verificar_configuracion_correo(app_configs, **kwargs):
     if settings.DEBUG or not settings.VERIFICAR_CORREO:
         return []
     errores = []
-    if not settings.RESEND_API_KEY.strip():
+    if settings.EMAIL_BACKEND == 'pr_patitas.gmail_backend.GmailBackend':
+        if not all((settings.GMAIL_CLIENT_ID, settings.GMAIL_CLIENT_SECRET, settings.GMAIL_REFRESH_TOKEN)):
+            errores.append(Error('Complete las tres variables de Gmail OAuth.', id='patitas.E005'))
+    elif not settings.RESEND_API_KEY.strip():
         errores.append(Error('Configure RESEND_API_KEY antes del despliegue.', id='patitas.E001'))
     try:
         correo = parseaddr(settings.DEFAULT_FROM_EMAIL)[1]
