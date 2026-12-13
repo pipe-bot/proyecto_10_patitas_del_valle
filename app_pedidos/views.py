@@ -17,16 +17,22 @@ def ver_carrito(request):
     items, total = carrito.detallar(request)
     if len(items) != len(carrito.leer(request)):
         carrito.guardar(request, {str(item["producto"].pk): item["cantidad"] for item in items})
-        messages.warning(request, "Se retiraron los productos que ya no existen.")
+        messages.warning(request, "Se retiraron los productos agotados o no disponibles.")
     return render(request, "app_pedidos/carrito.html", {"items": items, "total": total})
 
 
 @require_POST
 def agregar_al_carrito(request, id):
     producto = get_object_or_404(Producto, id=id, disponible=True)
-    cantidad = max(1, carrito.entero(request.POST.get("cantidad"), 1))
+    cantidad = carrito.cantidad_valida(request.POST)
+    if cantidad is None or producto.precio <= 0:
+        messages.error(request, "Revise el producto e ingrese una cantidad entera entre 1 y 1000.")
+        return redirect("detalle_producto", id=id)
     ya_en_carrito = carrito.cantidad_de(request, producto.id)
 
+    if ya_en_carrito + cantidad > 1000:
+        messages.error(request, "El máximo por producto es de 1000 unidades.")
+        return redirect("detalle_producto", id=id)
     if ya_en_carrito + cantidad > producto.stock:
         disponibles = max(0, producto.stock - ya_en_carrito)
         messages.error(
@@ -42,8 +48,18 @@ def agregar_al_carrito(request, id):
 
 @require_POST
 def actualizar_carrito(request, id):
-    producto = get_object_or_404(Producto, id=id)
-    cantidad = carrito.entero(request.POST.get("cantidad"), 1)
+    if not carrito.cantidad_de(request, id):
+        messages.error(request, "El producto no está en el carrito.")
+        return redirect("ver_carrito")
+    producto = Producto.objects.filter(pk=id, disponible=True, precio__gt=0, stock__gt=0).first()
+    if producto is None:
+        carrito.quitar(request, id)
+        messages.warning(request, "El producto ya no está disponible.")
+        return redirect("ver_carrito")
+    cantidad = carrito.cantidad_valida(request.POST)
+    if cantidad is None:
+        messages.error(request, "Ingrese una cantidad entera entre 1 y 1000. Para eliminar use Quitar.")
+        return redirect("ver_carrito")
 
     if cantidad > producto.stock:
         messages.error(request, f"Solo hay {producto.stock} unidad(es) de «{producto.nombre}».")
@@ -74,16 +90,20 @@ class InventarioInsuficiente(Exception):
 @transaction.atomic
 def guardar_pedido(cliente, datos, items):
     # El descuento solo se aplica si aún hay stock al momento de escribir.
+    if not items:
+        raise InventarioInsuficiente("El carrito está vacío.")
     detalles = []
     for item in sorted(items, key=lambda item: item["producto"].pk):
         producto = item["producto"]
         cantidad = item["cantidad"]
+        if type(cantidad) is not int or not 1 <= cantidad <= 1000 or producto.precio <= 0:
+            raise InventarioInsuficiente("Cantidad o precio inválido.")
         actualizado = Producto.objects.filter(
-            pk=producto.pk, disponible=True, stock__gte=cantidad
+            pk=producto.pk, disponible=True, stock__gte=cantidad, precio=producto.precio
         ).update(stock=F("stock") - cantidad)
         if not actualizado:
             raise InventarioInsuficiente(
-                f"El inventario de «{producto.nombre}» cambió. Revise el carrito."
+                f"El precio o el inventario de «{producto.nombre}» cambió. Revise el carrito."
             )
         producto.refresh_from_db(fields=["nombre", "precio"])
         detalles.append(DetallePedido(
@@ -94,6 +114,8 @@ def guardar_pedido(cliente, datos, items):
         ))
 
     total = sum(detalle.subtotal for detalle in detalles)
+    if total >= 10**10:
+        raise InventarioInsuficiente("El total excede el límite. Divida su pedido.")
     pedido = Pedido.objects.create(cliente=cliente, total=total, **datos)
     for detalle in detalles:
         detalle.pedido = pedido
@@ -105,7 +127,7 @@ def guardar_pedido(cliente, datos, items):
 def confirmar_pedido(request):
     items, total = carrito.detallar(request)
     if len(items) != len(carrito.leer(request)):
-        messages.warning(request, "Revise su carrito: alguno de los productos ya no existe.")
+        messages.warning(request, "Revise su carrito: hay productos agotados o no disponibles.")
         return redirect("ver_carrito")
     if not items:
         messages.warning(request, "Su carrito está vacío. Agregue productos antes de confirmar.")
@@ -125,6 +147,8 @@ def confirmar_pedido(request):
             "metodo_pago": request.POST.get("metodo_pago", ""),
             "notas": request.POST.get("notas", "").strip(),
         }
+        if any(any(ord(c) < 32 or ord(c) == 127 for c in valor) for valor in datos.values()):
+            errores.append("Los campos contienen caracteres no permitidos.")
         metodos_validos = [codigo for codigo, _ in Pedido.METODOS_PAGO]
 
         if not datos["direccion_entrega"]:
@@ -170,7 +194,7 @@ def mis_pedidos(request):
 
 @login_required
 def detalle_pedido(request, id):
-    if es_administrador(request.user):
+    if es_administrador(request.user) and request.user.has_perm("app_pedidos.view_pedido"):
         pedido = get_object_or_404(Pedido, id=id)
     else:
         pedido = get_object_or_404(Pedido, id=id, cliente=request.user)

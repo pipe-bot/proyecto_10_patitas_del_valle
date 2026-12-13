@@ -18,10 +18,13 @@ class PedidoAdmin(admin.ModelAdmin):
     list_filter = ("estado", "metodo_pago")
     search_fields = ("id", "cliente__username", "direccion_entrega")
     list_editable = ("estado",)
-    readonly_fields = ("total",)
+    readonly_fields = ("cliente", "creado_en", "metodo_pago", "direccion_entrega", "notas", "total")
     inlines = [DetallePedidoInline]
 
     def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
         return False
 
 

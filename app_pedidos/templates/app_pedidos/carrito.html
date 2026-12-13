@@ -20,7 +20,7 @@
         <td>
           <form class="d-flex gap-1" method="post" action="{% url 'actualizar_carrito' item.producto.id %}">
             {% csrf_token %}
-            <input class="form-control form-control-sm" type="number" name="cantidad" value="{{ item.cantidad }}" min="0">
+            <input class="form-control form-control-sm" type="number" name="cantidad" value="{{ item.cantidad }}" min="1" max="{% if item.producto.stock > 1000 %}1000{% else %}{{ item.producto.stock }}{% endif %}" required>
             <button class="btn btn-sm btn-outline-secondary" type="submit">Actualizar</button>
           </form>
         </td>

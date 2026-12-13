@@ -1,3 +1,4 @@
+from app_usuarios.test_helpers import sesion_verificada
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
@@ -38,9 +39,24 @@ class CarritoTests(BasePedidosTests):
         respuesta = self.client.get(reverse("agregar_al_carrito", args=[self.snack.id]))
         self.assertEqual(respuesta.status_code, 405)
 
-    def test_cantidad_invalida_se_trata_como_uno(self):
-        self.client.post(reverse("agregar_al_carrito", args=[self.snack.id]), {"cantidad": "abc"})
-        self.assertEqual(self.client.session["carrito"], {str(self.snack.id): 1})
+    def test_cantidades_invalidas_no_modifican_carrito(self):
+        self.agregar(self.snack, 2)
+        for vista in ("agregar_al_carrito", "actualizar_carrito"):
+            for valor in ("", " ", "abc", "0", "-1", "1.5", "1_0", "9"*100, ["1", "2"], None):
+                with self.subTest(vista=vista, valor=valor):
+                    datos = {} if valor is None else {"cantidad": valor}
+                    self.client.post(reverse(vista, args=[self.snack.pk]), datos)
+                    self.assertEqual(self.client.session["carrito"], {str(self.snack.pk): 2})
+
+    def test_actualizar_no_inserta(self):
+        self.client.post(reverse("actualizar_carrito", args=[self.snack.pk]), {"cantidad": 1})
+        self.assertFalse(self.client.session.get("carrito"))
+
+    def test_oculto_sale_del_carrito(self):
+        self.agregar(self.snack)
+        Producto.objects.filter(pk=self.snack.pk).update(disponible=False)
+        self.client.get(reverse("ver_carrito"))
+        self.assertEqual(self.client.session["carrito"], {})
 
     def test_actualizar_y_quitar(self):
         self.agregar(self.concentrado, 1)
@@ -75,12 +91,12 @@ class PedidoTests(BasePedidosTests):
         self.assertIn(reverse("login"), respuesta.url)
 
     def test_carrito_vacio_no_permite_confirmar(self):
-        self.client.force_login(self.usuario)
+        sesion_verificada(self.client, self.usuario)
         respuesta = self.client.get(reverse("confirmar_pedido"))
         self.assertRedirects(respuesta, reverse("lista_productos"))
 
     def test_pedido_exitoso_guarda_detalles_descuenta_stock_y_vacia_carrito(self):
-        self.client.force_login(self.usuario)
+        sesion_verificada(self.client, self.usuario)
         self.agregar(self.concentrado, 2)
         self.agregar(self.snack, 1)
 
@@ -98,7 +114,7 @@ class PedidoTests(BasePedidosTests):
         self.assertEqual(self.client.session["carrito"], {})
 
     def test_precio_queda_congelado_en_el_detalle(self):
-        self.client.force_login(self.usuario)
+        sesion_verificada(self.client, self.usuario)
         self.agregar(self.concentrado, 1)
         self.client.post(reverse("confirmar_pedido"), self.DATOS_ENTREGA)
 
@@ -109,14 +125,14 @@ class PedidoTests(BasePedidosTests):
         self.assertEqual(detalle.precio_unitario, 100000)
 
     def test_direccion_obligatoria(self):
-        self.client.force_login(self.usuario)
+        sesion_verificada(self.client, self.usuario)
         self.agregar(self.concentrado, 1)
         respuesta = self.client.post(reverse("confirmar_pedido"), {**self.DATOS_ENTREGA, "direccion_entrega": ""})
         self.assertContains(respuesta, "La dirección de entrega es obligatoria.")
         self.assertEqual(Pedido.objects.count(), 0)
 
     def test_si_el_stock_cambio_no_se_crea_el_pedido(self):
-        self.client.force_login(self.usuario)
+        sesion_verificada(self.client, self.usuario)
         self.agregar(self.snack, 2)
         # Mientras el cliente decidía, otra persona compró y bajó el inventario.
         self.snack.stock = 1
@@ -130,19 +146,19 @@ class PedidoTests(BasePedidosTests):
         self.assertEqual(self.snack.stock, 1)
 
     def test_un_cliente_no_puede_ver_el_pedido_de_otro(self):
-        self.client.force_login(self.usuario)
+        sesion_verificada(self.client, self.usuario)
         self.agregar(self.concentrado, 1)
         self.client.post(reverse("confirmar_pedido"), self.DATOS_ENTREGA)
         pedido = Pedido.objects.get()
 
-        self.client.force_login(self.otro)
+        sesion_verificada(self.client, self.otro)
         self.assertEqual(self.client.get(reverse("detalle_pedido", args=[pedido.id])).status_code, 404)
 
     def test_mis_pedidos_lista_solo_los_propios(self):
-        self.client.force_login(self.usuario)
+        sesion_verificada(self.client, self.usuario)
         self.agregar(self.concentrado, 1)
         self.client.post(reverse("confirmar_pedido"), self.DATOS_ENTREGA)
 
-        self.client.force_login(self.otro)
+        sesion_verificada(self.client, self.otro)
         respuesta = self.client.get(reverse("mis_pedidos"))
         self.assertContains(respuesta, "Aún no tiene pedidos")

@@ -11,7 +11,19 @@ CLAVE_SESION = "carrito"
 
 
 def leer(request):
-    return request.session.get(CLAVE_SESION, {})
+    datos = request.session.get(CLAVE_SESION, {})
+    if not isinstance(datos, dict):
+        guardar(request, {})
+        return {}
+    validos = {
+        clave: cantidad for clave, cantidad in datos.items()
+        if isinstance(clave, str) and 0 < len(clave) <= 19
+        and clave.isascii() and clave.isdecimal() and not clave.startswith("0")
+        and int(clave) <= 2**63 - 1 and type(cantidad) is int and 0 < cantidad <= 1000
+    }
+    if len(validos) != len(datos):
+        guardar(request, validos)
+    return validos
 
 
 def guardar(request, carrito):
@@ -57,7 +69,7 @@ def detallar(request):
     """Devuelve (items, total) consultando los productos reales en la base de datos."""
     carrito = leer(request)
     ids = [int(clave) for clave in carrito]
-    productos = Producto.objects.filter(id__in=ids)
+    productos = Producto.objects.filter(id__in=ids, disponible=True, stock__gt=0, precio__gt=0)
 
     items = []
     total = Decimal("0")
@@ -69,9 +81,12 @@ def detallar(request):
     return items, total
 
 
-def entero(valor, defecto=1):
-    """Convierte a entero un dato recibido del formulario; si no es válido devuelve 'defecto'."""
-    try:
-        return int(valor)
-    except (TypeError, ValueError):
-        return defecto
+def cantidad_valida(datos):
+    valores = datos.getlist("cantidad")
+    if len(valores) != 1:
+        return None
+    valor = valores[0]
+    if not (0 < len(valor) <= 10 and valor.isascii() and valor.isdecimal()):
+        return None
+    cantidad = int(valor)
+    return cantidad if 1 <= cantidad <= 1000 else None
