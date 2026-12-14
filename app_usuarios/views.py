@@ -19,6 +19,9 @@ from django.contrib.auth.decorators import login_required
 from .models import Mascota, Perfil
 
 
+from .nombres import nombre_valido
+
+
 CAMPOS_REGISTRO = ("username", "first_name", "last_name", "email", "email2", "telefono", "direccion", "barrio")
 
 
@@ -40,11 +43,16 @@ def validar_registro(datos, password, password2):
             if valor != valor.strip() or "  " in valor or not any(c.isalnum() for c in valor):
                 errores.append(f"{etiquetas[campo]} requiere texto y solo admite un espacio entre palabras.")
         elif " " in valor:
-            errores.append(f"{etiquetas[campo]} no permite espacios.")
+            if campo == "username":
+                errores.append("El nombre de usuario va sin espacios. Prueba con andres_felipe.")
+            elif campo not in ("first_name", "last_name"):
+                errores.append(f"{etiquetas[campo]} no permite espacios.")
     for campo in ("first_name", "last_name"):
         partes = re.split("[-'’]", datos[campo])
         if not all(parte.isalpha() for parte in partes):
-            errores.append(f"{etiquetas[campo]} debe contener letras, sin espacios ni números.")
+            if not nombre_valido(datos[campo]):
+                errores.append(f"{etiquetas[campo]} admite letras y un solo espacio entre palabras. "
+                               "Evita números y espacios al inicio o al final.")
     if any(c.isspace() or unicodedata.category(c).startswith("C") for c in password + password2):
         errores.append("La contraseña no admite espacios ni caracteres invisibles.")
     if errores:

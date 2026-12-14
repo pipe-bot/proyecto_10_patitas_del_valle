@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block titulo %}Crear cuenta{% endblock %}
 
@@ -9,20 +10,27 @@
     {% include 'incluidos/errores.html' %}
 
     <p class="text-muted">Todos los campos son obligatorios.</p>
-    <form method="post">
+    <form method="post" id="registro-cliente">
       {% csrf_token %}
       <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label" for="first_name">Nombre</label>
-          <input class="form-control" type="text" id="first_name" name="first_name" maxlength="150" pattern="\S+" title="No se permiten espacios." value="{{ datos.first_name }}" required>
+          <input class="form-control" type="text" id="first_name" name="first_name" maxlength="150" autocomplete="given-name"
+                 pattern="\p{L}+(?:[ '’\-]\p{L}+)*" data-error="En Nombre usa letras y un solo espacio entre nombres, por ejemplo Andrés Felipe. Evita espacios al inicio o al final."
+                 value="{{ datos.first_name }}" required>
         </div>
         <div class="col-md-6">
           <label class="form-label" for="last_name">Apellido</label>
-          <input class="form-control" type="text" id="last_name" name="last_name" maxlength="150" pattern="\S+" title="No se permiten espacios." value="{{ datos.last_name }}" required>
+          <input class="form-control" type="text" id="last_name" name="last_name" maxlength="150" autocomplete="family-name"
+                 pattern="\p{L}+(?:[ '’\-]\p{L}+)*" data-error="En Apellido usa letras y un solo espacio entre apellidos, por ejemplo García López. Evita espacios al inicio o al final."
+                 value="{{ datos.last_name }}" required>
         </div>
         <div class="col-md-6">
           <label class="form-label" for="username">Nombre de usuario</label>
-          <input class="form-control" type="text" id="username" name="username" maxlength="150" pattern="\S+" title="No se permiten espacios." value="{{ datos.username }}" required>
+          <input class="form-control" type="text" id="username" name="username" maxlength="150" autocomplete="username" autocapitalize="none" spellcheck="false"
+                 pattern="[\p{L}\p{N}_.@+\-]+"
+                 data-error="El nombre de usuario va sin espacios. Puedes usar letras, números, punto, guion, guion bajo, @ y +. Prueba con andres_felipe."
+                 value="{{ datos.username }}" required>
         </div>
         <div class="col-md-6">
           <label class="form-label" for="email">Correo electrónico</label>
@@ -57,6 +65,7 @@
       <button class="btn btn-success mt-3" type="submit">Crear cuenta</button>
       <a class="btn btn-link mt-3" href="{% url 'login' %}">Ya tengo cuenta</a>
     </form>
+    <script src="{% static 'js/registro.js' %}" defer></script>
   </div>
 </div>
 {% endblock %}
