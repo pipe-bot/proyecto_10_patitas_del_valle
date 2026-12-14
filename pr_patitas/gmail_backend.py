@@ -1,7 +1,11 @@
 """Envío por la API HTTPS de Gmail, sin acceso de lectura al buzón."""
 import base64
 import json
-from urllib.error import HTTPError
+import socket
+import ssl
+import time
+from http.client import HTTPException
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -16,18 +20,49 @@ class SinRedireccion(HTTPRedirectHandler):
 
 
 @sensitive_variables()
+def _abrir(solicitud):
+    cliente = build_opener(SinRedireccion())
+    try:
+        return cliente.open(solicitud, timeout=30)
+    except OSError as error:
+        causa = error.reason if isinstance(error, URLError) else error
+        # Solo se repite si no se pudo resolver el nombre antes de conectar.
+        # Tras un timeout o un corte Gmail podría haber recibido el mensaje.
+        if not isinstance(causa, socket.gaierror):
+            raise
+    time.sleep(1)
+    return cliente.open(solicitud, timeout=30)
+
+
+@sensitive_variables()
 def _post(url, datos, headers, etapa):
     solicitud = Request(url, data=datos, headers=headers, method="POST")
     try:
-        with build_opener(SinRedireccion()).open(solicitud, timeout=12) as respuesta:
+        with _abrir(solicitud) as respuesta:
             resultado = json.load(respuesta)
         if isinstance(resultado, dict):
             return resultado
     except HTTPError as error:
         error.close()
         raise OSError(f"Gmail rechazó {etapa} (HTTP {error.code}).") from None
-    except (OSError, ValueError):
-        raise OSError(f"No se pudo completar {etapa} con Gmail.") from None
+    except ValueError:
+        raise OSError(f"Google devolvió una respuesta ilegible durante {etapa}.") from None
+    except (OSError, HTTPException) as error:
+        causa = error.reason if isinstance(error, URLError) else error
+        if isinstance(causa, TimeoutError):
+            detalle = "Se agotó el tiempo de espera."
+        elif isinstance(causa, socket.gaierror):
+            detalle = f"No se pudo resolver {solicitud.host} en dos intentos (DNS {causa.errno})."
+        elif isinstance(causa, ssl.SSLCertVerificationError):
+            detalle = "No se pudo verificar el certificado de Google."
+        elif isinstance(causa, ssl.SSLError):
+            detalle = "Falló la conexión segura con Google (TLS)."
+        elif isinstance(causa, (ConnectionError, HTTPException)):
+            detalle = "La conexión con Google se interrumpió."
+        else:
+            detalle = f"Error de conexión ({type(causa).__name__}, código {getattr(causa, 'errno', None)})."
+        # Nunca incluir la petición, el token o el cuerpo del correo en el error.
+        raise OSError(f"Gmail no confirmó {etapa}. {detalle}") from None
     raise OSError("Respuesta inesperada de Gmail.")
 
 
