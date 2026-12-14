@@ -37,8 +37,15 @@ class AltaSeguraTests(TestCase):
         self.assertFalse(mail.outbox)
         self.assertFalse(User.objects.exists())
 
+    def test_nombre_compuesto_envia_verificacion_sin_crear_cuenta(self):
+        datos = {**DATOS_VALIDOS, "first_name": "Ana María", "last_name": "Pérez García"}
+        self.client.post(reverse("registro"), datos)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, [datos["email"]])
+        self.assertFalse(User.objects.exists())
+
     def test_espacios(self):
-        for campo, valor in (("first_name"," Laura"), ("first_name","Ana María"), ("last_name","Pérez "),
+        for campo, valor in (("first_name"," Laura"), ("first_name","Ana  María"), ("last_name","Pérez "),
                              ("first_name","Pedro3"), ("username","mi nombre"), ("username","a\u200bb"),
                              ("email"," laura@correo.example"), ("email2","laura@correo.example "),
                              ("telefono","300 1234567"), ("barrio","San  Pedro"), ("direccion"," Calle 5"),
