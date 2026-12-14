@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Patitas del Valle</title>
+  <rect width="64" height="64" rx="15" fill="#23594b"/>
+  <g fill="#fff8e9">
+    <ellipse cx="12" cy="26" rx="5.5" ry="8" transform="rotate(-24 12 26)"/>
+    <ellipse cx="24" cy="16" rx="6" ry="8.5" transform="rotate(-10 24 16)"/>
+    <ellipse cx="40" cy="16" rx="6" ry="8.5" transform="rotate(10 40 16)"/>
+    <ellipse cx="52" cy="26" rx="5.5" ry="8" transform="rotate(24 52 26)"/>
+    <path d="M32 27C24 27 21 34 16 39C8 47 14 58 24 55Q32 52 40 55C50 58 56 47 48 39C43 34 40 27 32 27Z"/>
+  </g>
+  <path fill="#d95631" d="M32 49C29 46 23 42 23 38.5C23 33.5 29 32 32 36C35 32 41 33.5 41 38.5C41 42 35 46 32 49Z"/>
+</svg>
