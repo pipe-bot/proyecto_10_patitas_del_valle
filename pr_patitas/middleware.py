@@ -23,13 +23,13 @@ class ControlIngreso(MiddlewareMixin):
             if any(len(valores) != 1 for _, valores in request.POST.lists()):
                 return HttpResponseBadRequest("Hay campos repetidos. Vuelva al formulario.")
         if vista in ("registro", "login", "password_reset", "admin:login"):
-            from app_usuarios.antibot import validar_desafio
+            from app_usuarios.antibot import mensaje_para, validar_desafio
             from app_usuarios.seguridad import permitir
             ip = request.META.get("REMOTE_ADDR", "")
             if not permitir("formularios-ip", ip, 180):
                 return HttpResponse("Demasiadas solicitudes. Espere 15 minutos.", status=429)
             if not validar_desafio(request, "panel" if vista == "admin:login" else vista):
-                return HttpResponse("No se pudo verificar el formulario. Recargue la página e intente otra vez.", status=403)
+                return HttpResponse(mensaje_para(request), status=403)
         if vista == "admin:login" or (vista == "login" and not settings.VERIFICAR_CORREO):
             from app_usuarios.seguridad import permitir
             from unicodedata import normalize

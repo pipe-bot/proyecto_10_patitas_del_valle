@@ -40,3 +40,18 @@ class TurnstileRegistroTests(SimpleTestCase):
             self.assertFalse(validar_desafio(self.solicitud(""), "registro"))
         self.assertIn("falta_token", registro.output[0])
         abrir.assert_not_called()
+
+    def test_campo_oculto_no_bloquea_si_turnstile_aprueba(self, abrir):
+        abrir.return_value.__enter__.return_value.read.return_value = json.dumps(
+            {"success": True, "hostname": "testserver", "action": "registro"})
+        solicitud = RequestFactory().post(
+            "/", {"cf-turnstile-response": "ejemplo", "sitio_contacto": "3001234567"})
+        with self.assertLogs("app_usuarios.antibot", level="WARNING"):
+            self.assertTrue(validar_desafio(solicitud, "registro"))
+
+    def test_mensaje_segun_motivo(self, abrir):
+        from .antibot import mensaje_para
+        solicitud = self.solicitud("")
+        with self.assertLogs("app_usuarios.antibot", level="WARNING"):
+            validar_desafio(solicitud, "registro")
+        self.assertIn("visto bueno de Cloudflare", mensaje_para(solicitud))

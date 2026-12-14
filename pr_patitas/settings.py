@@ -221,3 +221,14 @@ VERIFICAR_CORREO = os.environ.get("VERIFICAR_CORREO", "true").lower() == "true"
 
 TURNSTILE_SITE_KEY = os.environ.get("TURNSTILE_SITE_KEY", "").strip()
 TURNSTILE_SECRET_KEY = os.environ.get("TURNSTILE_SECRET_KEY", "").strip()
+
+# Muestra en los registros de Render los avisos de la app (por ejemplo, por qué se rechazó un formulario).
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"consola": {"class": "logging.StreamHandler"}},
+    "loggers": {
+        "app_usuarios": {"handlers": ["consola"], "level": "WARNING", "propagate": False},
+        "pr_patitas": {"handlers": ["consola"], "level": "WARNING", "propagate": False},
+    },
+}
