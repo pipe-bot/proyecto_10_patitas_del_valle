@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 350" fill="#27211e">
+  <title>Un perro y un gato de Patitas del Valle</title>
+  <circle cx="255" cy="237" r="207" fill="#ff802f"/>
+  <path fill="#fff9e9" d="M93 55Q95 78 116 80Q95 83 93 106Q90 83 70 80Q90 78 93 55M439 129Q441 145 456 147Q441 149 439 166Q436 149 422 147Q436 145 439 129"/>
+  <g stroke="#27211e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="none" d="M377 49l10-22m7 33 24-15m-13 32 21-3M42 218l-20-9m21 28-19 4"/>
+    <!-- Perro -->
+    <g transform="rotate(7 303 185)">
+      <path fill="#fff9ec" d="M215 376Q211 288 243 219H353Q406 264 426 376"/>
+      <path fill="#ff682a" d="M226 226Q293 252 375 219L382 245Q302 283 222 253Z"/>
+      <circle cx="302" cy="266" r="18" fill="#ffd044"/>
+      <circle cx="302" cy="259" r="3" stroke="none"/>
+      <path fill="#fff9ec" d="M187 187C186 102 220 64 279 62L268 47Q291 46 305 61L302 44Q324 48 332 67C396 80 423 151 401 207C379 267 186 267 187 187Z"/>
+      <path fill="#43332d" stroke="none" d="M310 127C314 78 374 84 384 124S368 180 337 173Q306 167 310 127"/>
+      <path d="M225 84C191 65 168 109 147 137C122 170 158 205 186 183C214 162 204 124 225 84ZM366 87C398 65 422 107 449 132C486 168 448 207 416 186C386 167 395 121 366 87Z"/>
+      <g stroke="none">
+        <ellipse cx="246" cy="140" rx="11" ry="15"/>
+        <ellipse cx="345" cy="136" rx="11" ry="15"/>
+        <g fill="white"><circle cx="249" cy="135" r="3.5"/><circle cx="348" cy="131" r="3.5"/></g>
+        <ellipse cx="294" cy="191" rx="64" ry="42" fill="#ffe5c2"/>
+      </g>
+      <path fill="#ff867f" d="M271 193L319 193V214C319 255 271 253 271 214Z"/>
+      <path d="M295 201v18" stroke-width="3"/>
+      <path fill="#ffe5c2" d="M251 185C254 203 281 208 295 188C307 207 334 203 338 184" />
+      <path d="M295 188v-14M276 162C274 150 315 149 314 161Q296 191 276 162Z"/>
+      <path fill="none" d="M228 110q7-8 17-7M340 101q9-3 16 4"/>
+    </g>
+    <!-- Gato atigrado -->
+    <g transform="rotate(-8 147 249)">
+      <path fill="#ffa23d" d="M62 373Q69 307 99 282H199Q233 298 244 373"/>
+      <path fill="#fff9ec" stroke="none" d="M112 367Q113 315 157 306Q193 312 198 367"/>
+      <path fill="#ffa23d" d="M52 221L57 139Q59 124 72 132L119 167Q151 159 180 167L230 132Q241 126 242 142L245 222C282 330 15 337 52 221Z"/>
+      <g stroke="none">
+        <path fill="#ffcee0" d="M70 193L72 154L100 176ZM199 176L228 155V194Z"/>
+        <path fill="#bc4b1c" d="M117 170Q133 222 132 166ZM142 166Q150 236 158 166ZM167 167Q170 214 183 169Z"/>
+        <ellipse cx="148" cy="270" rx="52" ry="30" fill="#fff9ec"/>
+        <g fill="#ff7751"><ellipse cx="89" cy="248" rx="13" ry="7"/><ellipse cx="205" cy="248" rx="13" ry="7"/></g>
+      </g>
+      <path fill="none" d="M90 229q13-23 29 0M176 229q14-23 29 0M148 251v10m-20 1q9 14 20-1 10 15 20 0M76 257l-47-6m47 18-44 7m188-19 45-6m-45 18 43 8"/>
+      <path d="M140 245h16l-8 8Z"/>
+    </g>
+  </g>
+</svg>
