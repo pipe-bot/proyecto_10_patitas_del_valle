@@ -170,3 +170,56 @@ main .table thead th { background: #ffe7b3; color: var(--tinta); }
   main .portada .btn { width: 100%; margin-inline: 0 !important; }
   .barra-patitas .navbar-brand { font-size: 1.08rem; }
 }
+
+/* Colección ilustrada. El prefijo también admite los nombres con hash de collectstatic. */
+main img[src*="/catalogo/arena."] { content: url("../catalogo/valle/arena.svg"); }
+main img[src*="/catalogo/cama."] { content: url("../catalogo/valle/cama.svg"); }
+main img[src*="/catalogo/cepillo."] { content: url("../catalogo/valle/cepillo.svg"); }
+main img[src*="/catalogo/collar."] { content: url("../catalogo/valle/collar.svg"); }
+main img[src*="/catalogo/adulto."] { content: url("../catalogo/valle/adulto.svg"); }
+main img[src*="/catalogo/gatito."] { content: url("../catalogo/valle/gatito.svg"); }
+main img[src*="/catalogo/correa."] { content: url("../catalogo/valle/correa.svg"); }
+main img[src*="/catalogo/cuerda."] { content: url("../catalogo/valle/cuerda.svg"); }
+main img[src*="/catalogo/pelota."] { content: url("../catalogo/valle/pelota.svg"); }
+main img[src*="/catalogo/rascador."] { content: url("../catalogo/valle/rascador.svg"); }
+main img[src*="/catalogo/shampoo."] { content: url("../catalogo/valle/shampoo.svg"); }
+main img[src*="/catalogo/snacks."] { content: url("../catalogo/valle/snacks.svg"); }
+
+main img:is(
+  [src*="/catalogo/arena."],
+  [src*="/catalogo/cama."],
+  [src*="/catalogo/cepillo."],
+  [src*="/catalogo/collar."],
+  [src*="/catalogo/adulto."],
+  [src*="/catalogo/gatito."],
+  [src*="/catalogo/correa."],
+  [src*="/catalogo/cuerda."],
+  [src*="/catalogo/pelota."],
+  [src*="/catalogo/rascador."],
+  [src*="/catalogo/shampoo."],
+  [src*="/catalogo/snacks."]
+) {
+  object-fit: contain;
+  background-color: #fdedc7;
+}
+
+main .tarjeta-producto img.foto-catalogo:is(
+  [src*="/catalogo/arena."],
+  [src*="/catalogo/cama."],
+  [src*="/catalogo/cepillo."],
+  [src*="/catalogo/collar."],
+  [src*="/catalogo/adulto."],
+  [src*="/catalogo/gatito."],
+  [src*="/catalogo/correa."],
+  [src*="/catalogo/cuerda."],
+  [src*="/catalogo/pelota."],
+  [src*="/catalogo/rascador."],
+  [src*="/catalogo/shampoo."],
+  [src*="/catalogo/snacks."]
+) {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 4;
+  max-height: 21rem;
+  border-bottom: 1px solid #ecd9af;
+}
