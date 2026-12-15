@@ -19,7 +19,7 @@ DIA_CERRADO = 6        # domingo (lunes=0 ... domingo=6)
 
 
 def validar_cita(servicio, mascota, fecha_texto):
-    """Devuelve (fecha_hora, errores). Si hay errores, fecha_hora es None."""
+    # si hay errores no devolvemos una fecha para agendar
     errores = []
 
     if mascota is None:
@@ -31,6 +31,7 @@ def validar_cita(servicio, mascota, fecha_texto):
         errores.append("Indique una fecha y hora válidas.")
         return None, errores
 
+    # aca le ponemos a la cita la zona horaria de la tienda
     fecha_hora = timezone.make_aware(naive)
 
     if fecha_hora.year >= 9999:
@@ -63,6 +64,7 @@ def validar_cita(servicio, mascota, fecha_texto):
 @login_required
 @transaction.atomic
 def agendar(request, servicio_id):
+    # aca miramos para que servicio se va a sacar la cita
     servicios = Servicio.objects.all()
     if request.method == "POST":
         servicios = servicios.select_for_update()
@@ -85,6 +87,7 @@ def agendar(request, servicio_id):
         clave = datos["mascota"]
         mascota = None
         if len(clave) <= 18 and clave.isascii() and clave.isdecimal():
+            # buscamos la mascota solo entre las que tiene este cliente
             mascota = mascotas.select_for_update().filter(pk=clave).first()
         fecha_hora, errores = validar_cita(servicio, mascota, datos["fecha_hora"])
         if len(datos["observaciones"]) > 200:
@@ -116,6 +119,7 @@ def agendar(request, servicio_id):
 
 @login_required
 def mis_citas(request):
+    # cada cliente solo debe ver sus propias citas
     citas = Cita.objects.filter(cliente=request.user).select_related("servicio", "mascota")
     return render(request, "app_agenda/mis_citas.html", {"citas": citas})
 
@@ -124,6 +128,7 @@ def mis_citas(request):
 @require_POST
 def cancelar_cita(request, id):
     cita = get_object_or_404(Cita, id=id, cliente=request.user)
+    # solo se puede cancelar si sigue solicitada o confirmada
     cancelada = Cita.objects.filter(pk=cita.pk, estado__in=("SOLICITADA", "CONFIRMADA")).update(
         estado="CANCELADA"
     )

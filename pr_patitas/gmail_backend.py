@@ -1,4 +1,4 @@
-"""Envío por la API HTTPS de Gmail, sin acceso de lectura al buzón."""
+# para enviar los correos no necesitamos leer la bandeja de entrada
 import base64
 import json
 import socket
@@ -97,6 +97,7 @@ class GmailBackend(BaseEmailBackend):
                 mensaje = correo.message()
                 mensaje.replace_header("From", settings.DEFAULT_FROM_EMAIL)
                 raw = base64.urlsafe_b64encode(mensaje.as_bytes(linesep="\r\n")).decode("ascii")
+                # si ya tenemos el permiso de gmail lo usamos para los demas correos del envio
                 token = token or _token()
                 resultado = _post(
                     "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
@@ -104,6 +105,7 @@ class GmailBackend(BaseEmailBackend):
                     {"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
                     "el envío",
                 )
+                # solo contamos el envio si gmail devuelve el id del mensaje
                 if not resultado.get("id"):
                     raise OSError("Gmail no confirmó el envío.")
                 enviados += 1

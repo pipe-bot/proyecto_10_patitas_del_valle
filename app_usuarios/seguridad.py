@@ -1,4 +1,4 @@
-"""Códigos de correo de un solo uso y límites compartidos entre procesos."""
+# los intentos se cuentan aunque la solicitud llegue a otro proceso
 import secrets
 from datetime import timedelta
 
@@ -34,11 +34,12 @@ def permitir(tipo, valor, maximo, minutos=15):
 
 
 def iniciar_verificacion(request, alta):
-    """Solo los registros pendientes reciben un código de confirmación."""
+    # el codigo solo se envia si falta confirmar el registro
     correo = alta["email"]
     if not permitir("envio", correo.casefold(), 3):
         return False
     request.session.cycle_key()
+    # al pedir otro codigo dejamos de usar el anterior
     anterior = request.session.pop("verificacion", None)
     if anterior:
         VerificacionCorreo.objects.filter(identificador=anterior["id"]).delete()
@@ -81,6 +82,7 @@ def comprobar_verificacion(request, codigo):
     if not pendiente:
         return None, 'Solicite un nuevo código desde el registro.'
     with transaction.atomic():
+        # asi evitamos que dos solicitudes usen el mismo codigo
         fila = VerificacionCorreo.objects.select_for_update().filter(
             identificador=pendiente['id'], usuario=None).first()
         if not fila or fila.expira <= timezone.now() or fila.intentos >= 5:
@@ -112,6 +114,7 @@ def crear_cliente(datos, confirmado=False):
     from .permisos import ROL_CLIENTE
 
     usuario = get_user_model().objects.create(
+        # la clave ya viene protegida desde el registro
         username=datos["username"], email=datos["email"], password=datos["hash"],
         first_name=datos["first_name"], last_name=datos["last_name"],
     )

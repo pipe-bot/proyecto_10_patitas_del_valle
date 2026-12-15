@@ -4,7 +4,7 @@ from django.core.validators import RegexValidator, MaxValueValidator
 
 
 class Perfil(models.Model):
-    """Datos adicionales del cliente. Se une 1 a 1 con el usuario de Django."""
+    # cada cuenta tiene un solo perfil con los datos del cliente
 
     usuario = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="perfil")
     telefono = models.CharField(max_length=15, blank=True, validators=[RegexValidator(r"\A[0-9]{7,15}\Z", "El teléfono debe contener entre 7 y 15 números.")], verbose_name="Teléfono")

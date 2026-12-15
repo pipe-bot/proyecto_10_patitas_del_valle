@@ -1,4 +1,4 @@
-"""Envío por HTTPS (compatible con servicios gratuitos de Render)."""
+# aca enviamos el correo por https desde render
 import json
 from urllib.request import Request, urlopen
 from django.conf import settings

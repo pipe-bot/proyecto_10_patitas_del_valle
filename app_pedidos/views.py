@@ -98,6 +98,7 @@ def guardar_pedido(cliente, datos, items):
         cantidad = item["cantidad"]
         if type(cantidad) is not int or not 1 <= cantidad <= 1000 or producto.precio <= 0:
             raise InventarioInsuficiente("Cantidad o precio inválido.")
+        # antes de descontar revisamos que siga el mismo precio y alcance el inventario
         actualizado = Producto.objects.filter(
             pk=producto.pk, disponible=True, stock__gte=cantidad, precio=producto.precio
         ).update(stock=F("stock") - cantidad)
@@ -119,12 +120,14 @@ def guardar_pedido(cliente, datos, items):
     pedido = Pedido.objects.create(cliente=cliente, total=total, **datos)
     for detalle in detalles:
         detalle.pedido = pedido
+    # guardamos todos los productos del pedido de una sola vez
     DetallePedido.objects.bulk_create(detalles)
     return pedido
 
 
 @login_required
 def confirmar_pedido(request):
+    # aca revisamos el carrito antes de pasar el pedido
     items, total = carrito.detallar(request)
     if len(items) != len(carrito.leer(request)):
         messages.warning(request, "Revise su carrito: hay productos agotados o no disponibles.")

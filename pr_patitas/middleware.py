@@ -7,11 +7,12 @@ from django.views.decorators.cache import never_cache
 def sin_cache(get_response):
     # Todas las páginas comparten un menú con información de la sesión.
     # WhiteNoise sirve los archivos estáticos antes de llegar aquí.
+    # le pedimos al navegador que no guarde una copia de la respuesta
     return never_cache(get_response)
 
 
 class ControlIngreso(MiddlewareMixin):
-    """Limita los intentos en los dos formularios de acceso."""
+    # limitamos los intentos de ingreso tanto en la tienda como en el panel
 
     def process_view(self, request, view_func, view_args, view_kwargs):
         if request.method != "POST":

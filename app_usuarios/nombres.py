@@ -1,5 +1,5 @@
 def nombre_valido(valor):
-    """Permite palabras de letras separadas por un espacio, guion o apóstrofo."""
+    # entre los nombres se acepta un espacio un guion o un apostrofo
     if not valor or len(valor) > 150:
         return False
     palabras = valor.replace("-", " ").replace("'", " ").replace("’", " ")

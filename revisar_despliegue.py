@@ -1,11 +1,4 @@
-"""Revisión previa al despliegue: comprueba que el proyecto está listo para subirse a GitHub y a Render.
-
-Uso (en la carpeta donde está manage.py, con el entorno virtual activado):
-    python revisar_despliegue.py
-
-Muestra un semáforo (OK / ALERTA / FALTA) y guarda el resultado en revision_despliegue.csv
-para que lo pueda abrir en Excel y adjuntar como evidencia.
-"""
+# antes de subir los cambios revisamos que falta y guardamos el resultado en un csv
 import csv
 import glob
 import os

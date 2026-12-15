@@ -1,10 +1,5 @@
-"""Verifica que su sitio publicado responde bien y guarda la evidencia en verificacion_sitio.csv.
-
-Uso:
-    python verificar_sitio.py https://su-servicio.onrender.com
-
-La primera visita puede tardar cerca de un minuto si el servicio gratuito estaba dormido: es normal.
-"""
+# revisamos si la pagina responde y guardamos el resultado en un csv
+# la primera visita puede tardar si render estaba en reposo
 import csv
 import sys
 import time

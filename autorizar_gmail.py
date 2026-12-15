@@ -1,4 +1,5 @@
-"""Autorización local de la cuenta remitente. No ejecutar en Render."""
+# esta cuenta se autoriza desde el computador y no desde render
+# esta no sabia nada me toco investigar 
 
 import json
 import os

@@ -1,4 +1,4 @@
-"""Validación del desafío en el servidor. La clave privada nunca se envía al navegador."""
+# la clave privada se queda en el servidor
 import json
 import logging
 from urllib.error import HTTPError
@@ -43,6 +43,7 @@ def contexto(request):
 def validar_desafio(request, accion):
     publica = (settings.TURNSTILE_SITE_KEY or "").strip()
     privada = (settings.TURNSTILE_SECRET_KEY or "").strip()
+    # este campo va vacio si lo llenan puede ser un bot
     if request.POST.get("sitio_contacto"):
         # El autocompletar de algunos teléfonos llena este campo oculto.
         # Con Turnstile activo, decide Cloudflare; sin él, el campo trampa es la única barrera.
@@ -79,6 +80,7 @@ def validar_desafio(request, accion):
             if seguros:
                 return _rechazar(",".join(seguros), request)
         return _rechazar("rechazo_sin_codigo_conocido", request)
+    # revisamos que la respuesta sea de esta pagina y de este formulario
     host = urlsplit("//" + request.get_host()).hostname
     if datos.get("hostname") != host:
         return _rechazar("dominio_distinto", request)

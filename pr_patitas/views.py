@@ -4,6 +4,7 @@ from app_catalogo.models import Producto, Servicio
 
 def inicio(request):
     contexto = {
+        # en la portada mostramos hasta cuatro productos que tengan existencias
         "destacados": Producto.objects.filter(disponible=True, stock__gt=0)[:4],
         "servicios": Servicio.objects.filter(activo=True)[:3],
     }

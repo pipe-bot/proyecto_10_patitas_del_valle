@@ -1,8 +1,4 @@
-"""Funciones para manejar el carrito de compras guardado en la sesión del usuario.
-
-El carrito es un diccionario {id_del_producto: cantidad}. Las claves se guardan
-como texto porque la sesión se almacena en formato JSON.
-"""
+# el id del producto queda como texto porque la sesion usa json
 from decimal import Decimal
 
 from app_catalogo.models import Producto
@@ -11,6 +7,7 @@ CLAVE_SESION = "carrito"
 
 
 def leer(request):
+    # cada cliente tiene su carrito en la sesion
     datos = request.session.get(CLAVE_SESION, {})
     if not isinstance(datos, dict):
         guardar(request, {})
@@ -27,6 +24,7 @@ def leer(request):
 
 
 def guardar(request, carrito):
+    # guardamos los cambios para que el carrito siga ahi al cambiar de pagina
     request.session[CLAVE_SESION] = carrito
     request.session.modified = True
 
@@ -43,7 +41,7 @@ def agregar(request, producto_id, cantidad=1):
 
 
 def fijar(request, producto_id, cantidad):
-    """Deja el producto con exactamente 'cantidad' unidades (0 lo elimina)."""
+    # si la cantidad queda en cero sacamos el producto del carrito
     carrito = leer(request)
     clave = str(producto_id)
     if cantidad <= 0:
@@ -66,7 +64,8 @@ def cantidad_total(request):
 
 
 def detallar(request):
-    """Devuelve (items, total) consultando los productos reales en la base de datos."""
+    # aca cruzamos lo que hay en el carrito con los productos de la tienda
+    # para calcular el total usamos los precios actuales de la tienda
     carrito = leer(request)
     ids = [int(clave) for clave in carrito]
     productos = Producto.objects.filter(id__in=ids, disponible=True, stock__gt=0, precio__gt=0)
@@ -83,6 +82,7 @@ def detallar(request):
 
 def cantidad_valida(datos):
     valores = datos.getlist("cantidad")
+    # si mandan dos cantidades para el mismo producto no escogemos una al azar
     if len(valores) != 1:
         return None
     valor = valores[0]

@@ -7,6 +7,7 @@ from django.core.validators import validate_email
 
 @register(deploy=True)
 def verificar_configuracion_correo(app_configs, **kwargs):
+    # asi nos damos cuenta si falta configurar el correo antes de publicar
     if settings.DEBUG or not settings.VERIFICAR_CORREO:
         return []
     errores = []

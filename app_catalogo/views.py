@@ -12,6 +12,7 @@ from .models import Categoria, Producto, Servicio
 
 
 def lista_productos(request):
+    # aca filtramos los productos por categoria y por lo que escriba el cliente
     productos = Producto.objects.filter(disponible=True).select_related("categoria")
     categorias = Categoria.objects.all()
 
@@ -21,6 +22,7 @@ def lista_productos(request):
     if len(categoria_id) <= 18 and categoria_id.isascii() and categoria_id.isdecimal():
         productos = productos.filter(categoria_id=int(categoria_id))
     if busqueda:
+        # con una parte del nombre basta para encontrar el producto
         productos = productos.filter(nombre__icontains=busqueda)
 
     contexto = {
@@ -47,10 +49,7 @@ def lista_servicios(request):
 @require_POST
 @transaction.atomic
 def inicializar(request):
-    """Carga datos de ejemplo (categorías, productos y servicios) y crea los roles.
-
-    Es seguro ejecutarla varias veces: usa get_or_create, así que no duplica registros.
-    """
+    # si volvemos a cargar los ejemplos se usan los que ya existen
     if not puede_inicializar(request.user):
         raise PermissionDenied
     crear_roles()

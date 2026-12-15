@@ -24,6 +24,7 @@ class Cita(models.Model):
     class Meta:
         ordering = ["fecha_hora"]
         constraints = [
+            # si cancelan la cita ese horario queda libre para el mismo servicio
             models.UniqueConstraint(
                 fields=["servicio", "fecha_hora"],
                 condition=~models.Q(estado="CANCELADA"),

@@ -21,6 +21,7 @@ class Producto(models.Model):
     descripcion = models.TextField(blank=True, verbose_name="Descripción")
     precio = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])
     stock = models.PositiveIntegerField(default=0, verbose_name="Unidades en inventario")
+    # no se puede borrar una categoria mientras tenga productos
     categoria = models.ForeignKey(Categoria, on_delete=models.PROTECT, verbose_name="Categoría")
     imagen = models.ImageField(upload_to="productos/", blank=True)
     disponible = models.BooleanField(default=True)

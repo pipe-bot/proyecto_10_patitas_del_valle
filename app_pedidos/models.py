@@ -37,6 +37,7 @@ class Pedido(models.Model):
 
 class DetallePedido(models.Model):
     pedido = models.ForeignKey(Pedido, on_delete=models.CASCADE, related_name="detalles")
+    # si el producto ya aparece en un pedido no se puede borrar
     producto = models.ForeignKey(Producto, on_delete=models.PROTECT)
     nombre_producto = models.CharField(max_length=120)
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])

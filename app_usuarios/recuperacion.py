@@ -14,6 +14,7 @@ class RecuperarClave(PasswordResetView):
             return redirect(self.get_success_url())
         correo = form.cleaned_data['email'].strip().lower()
         ip = self.request.META.get('REMOTE_ADDR', '')
+        # contamos los intentos por ip y por correo para evitar envios repetidos
         if permitir('recuperar-ip', ip, 20) and permitir('recuperar-correo', correo, 3):
             try:
                 return super().form_valid(form)

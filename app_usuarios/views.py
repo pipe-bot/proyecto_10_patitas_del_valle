@@ -26,7 +26,8 @@ CAMPOS_REGISTRO = ("username", "first_name", "last_name", "email", "email2", "te
 
 
 def validar_registro(datos, password, password2):
-    """Devuelve una lista con los mensajes de error (vacía si todo está bien)."""
+    # aca revisamos los datos antes de crear la cuenta
+    # si la lista queda vacia el registro paso las validaciones
     errores = []
     etiquetas = dict(zip(CAMPOS_REGISTRO, (
         "Usuario", "Nombre", "Apellido", "Correo", "Confirmación del correo",
@@ -62,6 +63,7 @@ def validar_registro(datos, password, password2):
         errores.append("El nombre de usuario es obligatorio.")
     elif len(datos["username"]) > 150:
         errores.append("El nombre de usuario no puede superar los 150 caracteres.")
+    # si solo cambian las mayusculas sigue siendo el mismo usuario
     elif User.objects.filter(username__iexact=datos["username"]).exists():
         errores.append("Ese nombre de usuario ya está en uso.")
 
@@ -102,6 +104,7 @@ def validar_registro(datos, password, password2):
 
     if not password.strip() or not 12 <= len(password) <= 256 or "\n" in password or "\r" in password:
         errores.append("La contraseña debe tener entre 12 y 256 caracteres.")
+    # pedimos la clave dos veces por si se escribio mal
     if password != password2:
         errores.append("Las contraseñas no coinciden.")
     elif 12 <= len(password) <= 256:
@@ -132,6 +135,7 @@ def registro(request):
             errores = validar_registro(datos, password, password2)
         if not errores:
             alta = {**datos, "email": datos["email"].lower(), "hash": make_password(password)}
+            # el segundo correo solo sirve para confirmar que ambos coincidan
             alta.pop("email2")
             if settings.VERIFICAR_CORREO:
                 if iniciar_verificacion(request, alta):
@@ -236,6 +240,7 @@ def confirmar_alta(request):
 
 @sensitive_post_parameters()
 def verificar_correo(request):
+    # el codigo debe corresponder al registro que se inicio en esta sesion
     if not settings.VERIFICAR_CORREO:
         return redirect("login")
     pendiente = request.session.get("verificacion")
@@ -263,6 +268,7 @@ def verificar_correo(request):
 
 @require_POST
 def cerrar_sesion(request):
+    # aca terminamos la sesion para que nadie mas entre con esa cuenta
     logout(request)
     messages.info(request, "Su sesión se cerró correctamente.")
     return redirect("inicio")
