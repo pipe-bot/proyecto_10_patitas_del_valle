@@ -1,0 +1,188 @@
+/* Lima · interfaz de Patitas del Valle */
+:root {
+  --tinta: #10130f;
+  --lima: #bdff30;
+  --mandarina: var(--lima);
+  --sol: #d7ff82;
+  --papel: #f6f8f2;
+  --arcilla: #355b06;
+  --borde: #dce2d5;
+  --noche: #0c0e0b;
+}
+body {
+  --bs-link-color-rgb: 48, 87, 4;
+  --bs-link-hover-color-rgb: 24, 48, 0;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: var(--papel);
+  color: var(--tinta);
+}
+::selection { background: var(--lima); color: #101310; }
+nav.barra-patitas, footer.pie-patitas {
+  background: var(--noche);
+  border: 0;
+  color: #eff4ec;
+}
+nav.barra-patitas { border-bottom: 1px solid #30352c; }
+.barra-patitas .navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  color: white;
+  font-weight: 800;
+  font-size: 1.22rem;
+}
+.barra-patitas .nav-link { color: #f0f2ef; font-size: .92rem; }
+.barra-patitas .nav-link:is(:hover,:focus) { color: var(--lima); }
+.barra-patitas .navbar-toggler { border-color: #697063; }
+.barra-patitas .badge.bg-warning { background: var(--lima) !important; }
+.barra-patitas .btn-light { padding: .75em 1.1em; }
+
+/* Cada fila del archivo de iconos mide un séptimo del alto. */
+.barra-patitas .nav-link[href="/"] { --fila: 0%; }
+.barra-patitas .nav-link[href$="/catalogo/"] { --fila: 16.6667%; }
+.barra-patitas .nav-link[href$="/servicios/"] { --fila: 33.3333%; }
+.barra-patitas .nav-link[href$="/carrito/"] { --fila: 50%; }
+.barra-patitas .nav-link:is([href$="/login/"],[href$="/perfil/"]) { --fila: 66.6667%; }
+.barra-patitas .nav-link:is([href="/"],[href$="/catalogo/"],[href$="/servicios/"],[href$="/carrito/"],[href$="/login/"],[href$="/perfil/"])::before,
+.sello-local::before, main .portada .btn-light::after, main .portada .btn-outline-light::before,
+main .tarjeta-producto .btn-success::after {
+  content: "";
+  display: inline-block;
+  width: 1.16em;
+  height: 1.16em;
+  margin-right: .45em;
+  vertical-align: -.18em;
+  background-color: currentColor;
+  mask: url("../img/iconos-lima.svg") center var(--fila) / 100% 700% no-repeat;
+}
+.sello-local::before { --fila: 100%; }
+main .portada .btn-outline-light::before { --fila: 33.3333%; }
+main .portada .btn-light::after, main .tarjeta-producto .btn-success::after {
+  content: "" !important;
+  --fila: 83.3333%;
+  margin: 0 0 0 .55em;
+}
+
+/* Portada de ancho completo, con los controles sobre fondo sólido. */
+main.container:has(> .portada) { margin-top: 0 !important; }
+main .portada {
+  position: relative;
+  isolation: isolate;
+  color: #fff;
+  background: var(--noche);
+  box-shadow: 0 0 0 100vmax var(--noche);
+  clip-path: inset(0 -100vmax);
+  border-radius: 0;
+  padding: clamp(2rem, 4vw, 4rem) 48% clamp(2.6rem, 4vw, 4rem) 0;
+  min-height: min(41vw, 35rem);
+  align-content: center;
+  margin-bottom: 2.65rem !important;
+}
+main .portada::after {
+  content: "";
+  position: absolute;
+  inset: 0 -2% 0 47%;
+  z-index: -1;
+  background: url("../img/portada-lima.svg") center bottom / contain no-repeat;
+  mask-image: linear-gradient(to right, transparent, black 10% 92%, transparent);
+  pointer-events: none;
+}
+.sello-local {
+  display: inline-block;
+  margin-bottom: 1.15rem;
+  color: var(--lima);
+  font-size: .78rem;
+  letter-spacing: .15em;
+  font-weight: 750;
+  text-transform: uppercase;
+}
+main .portada h1 {
+  font: 900 clamp(3rem, 5.25vw, 5rem)/.98 "Segoe UI", system-ui, sans-serif;
+  letter-spacing: -.055em;
+  color: white;
+  text-wrap: initial;
+}
+main .portada h1 em { display: block; color: var(--lima); font-style: italic; }
+main .portada .lead { max-width: 43ch; color: #d4d9d1; font-weight: 400; line-height: 1.55; }
+body .btn { border-radius: .65rem; font-weight: 700; }
+main .portada .btn { padding: .8em 1.1em; font-size: .96rem; }
+main .portada .btn-light, main .btn-success, main .btn-primary, .barra-patitas .btn-light {
+  background: var(--lima);
+  color: var(--tinta);
+  border-color: var(--lima);
+}
+main .portada .btn-outline-light { color: white; border-color: #798174; }
+main .portada .btn:is(:hover,:focus-visible),
+main :is(.btn-success,.btn-primary):is(:hover,:focus-visible),
+.barra-patitas .btn-light:hover {
+  background: var(--sol);
+  color: var(--tinta);
+  border-color: var(--sol);
+}
+body :is(a,button,.btn):focus-visible { outline-color: #427309; }
+.barra-patitas :is(a,button):focus-visible, main .portada .btn:focus-visible { outline-color: var(--lima); }
+
+main > h2::before {
+  height: .77em;
+  width: .19em;
+  background: #16210a;
+  box-shadow: .27em 0 #98dd09, .54em 0 var(--lima);
+  margin-right: .95em;
+  border-radius: 0;
+  transform: skew(-23deg);
+}
+main > h2 { font-weight: 850; letter-spacing: -.045em; margin-bottom: 1.3rem !important; }
+main .card:is(.tarjeta-producto,.tarjeta-servicio) {
+  padding: .55rem;
+  border-radius: 1rem;
+  box-shadow: 0 4px 12px #18250c08;
+}
+main .card:is(.tarjeta-producto,.tarjeta-servicio) .foto-catalogo { border-radius: .6rem; }
+main .card.tarjeta-producto .foto-catalogo[src*="/catalogo/"] {
+  object-fit: contain;
+  background-color: #fdedc7;
+}
+main .tarjeta-producto .card-body { display: flex; flex-direction: column; align-items: flex-start; padding: 1rem .55rem .5rem; }
+main .tarjeta-producto .card-footer { padding: .25rem .55rem .5rem; }
+main .precio { color: var(--tinta); font-weight: 820; font-variant-numeric: tabular-nums; }
+main .tarjeta-producto .precio { margin-top: auto; }
+main .badge.etiqueta { background: #e2fbb0; color: #243904; }
+main .tarjeta-producto .btn-success {
+  width: 100%;
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--lima);
+  padding: .78em;
+}
+main .tarjeta-producto .btn-success:is(:hover,:focus-visible) {
+  color: var(--tinta); background: var(--lima); border-color: var(--lima);
+}
+main :is(.form-control,.form-select) { border-color: #a0ab98; padding-block: .6rem; }
+main :is(.form-control,.form-select):focus { border-color: #537914; box-shadow: 0 0 0 .2rem #a4ef264f; }
+main .table thead th { background: #e8f3d6; color: var(--tinta); }
+footer.pie-patitas { border-top: 4px solid var(--lima); }
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .barra-patitas .nav-link { font-size: .85rem; }
+  .barra-patitas .navbar-brand { font-size: 1.08rem; }
+}
+@media (max-width: 991.98px) {
+  .barra-patitas .navbar-nav { padding-top: .5rem; }
+  main .portada .btn { padding: .78em; font-size: .86rem; }
+  main .portada h1 { font-size: 2.7rem; }
+}
+@media (max-width: 767.98px) {
+  main .portada { padding: 2rem 0 0; margin-bottom: 1.9rem !important; }
+  main .portada h1 { font-size: clamp(2.15rem, 10.4vw, 3.65rem); }
+  main .portada .lead { margin: 1rem auto; }
+  main .portada::after {
+    position: static;
+    display: block;
+    width: min(100%, 26rem);
+    aspect-ratio: 5 / 4;
+    margin: 1rem auto 0;
+  }
+  main .portada .btn { font-size: .95rem; }
+}
+@media (max-width: 370px) {
+  .barra-patitas .navbar-brand { font-size: 1rem; }
+}
