@@ -1,0 +1,195 @@
+/* Plantilla Brisa · Patitas del Valle */
+:root {
+  --tinta: #192e4d;
+  --mandarina: #ff925f;
+  --sol: #ffcb72;
+  --papel: #fffdf8;
+  --arcilla: #ac411e;
+  --borde: #dce3e9;
+  --cielo: #e6f3fc;
+}
+body {
+  background: var(--papel);
+  --bs-link-color-rgb: 38, 76, 132;
+  --bs-link-hover-color-rgb: 168, 61, 25;
+  color: var(--tinta);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+nav.barra-patitas {
+  background: var(--papel);
+  border-bottom: 1px solid var(--borde);
+  padding-block: 1rem;
+}
+.barra-patitas .navbar-brand,
+.barra-patitas .navbar-brand:is(:hover,:focus) {
+  font: bold 1.55rem/1.2 Georgia, serif;
+  color: var(--tinta);
+  letter-spacing: -.045em;
+}
+.barra-patitas .nav-link { color: #354966; font-size: .94rem; }
+.barra-patitas .nav-link:is(:hover,:focus) {
+  color: var(--arcilla);
+  text-decoration: underline;
+  text-underline-offset: .4em;
+}
+.barra-patitas .navbar-toggler { border-color: var(--borde); color: var(--tinta); }
+.barra-patitas .navbar-toggler-icon { filter: brightness(.27); }
+.barra-patitas .badge.bg-warning { background: var(--sol) !important; }
+.barra-patitas :is(a,button):focus-visible { outline-color: var(--arcilla); }
+.barra-patitas .btn-light {
+  color: white;
+  background: var(--tinta);
+  border-color: var(--tinta);
+  padding: .67em 1.35em;
+}
+
+/* La foto mantiene su proporción independientemente del tamaño del texto. */
+main .portada {
+  position: relative;
+  isolation: isolate;
+  background: none;
+  padding: 3.2rem 51% 3.2rem 1%;
+  min-height: min(40vw, 33rem);
+  align-content: center;
+  border-radius: 0;
+  border-bottom: 1px solid var(--borde);
+  margin-bottom: 2.6rem !important;
+}
+main .portada::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 50%;
+  background: url("../img/amigos-valle.svg") center / contain no-repeat;
+  pointer-events: none;
+}
+main .portada::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 5% 0 6% 40%;
+  background: radial-gradient(#9fb9d17a 1px, transparent 1.3px) 0 0 / 13px 13px;
+  mask-image: radial-gradient(ellipse, black 32%, transparent 74%);
+  pointer-events: none;
+}
+.sello-local {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: var(--arcilla);
+  font-size: .74rem;
+  margin-bottom: 1rem;
+}
+.sello-local::before {
+  content: "";
+  width: 2.3rem;
+  height: 3px;
+  background: var(--mandarina);
+}
+main .portada h1 {
+  font: bold clamp(3.2rem, 5.5vw, 5.1rem)/1 Georgia, "Times New Roman", serif;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+main .portada h1 em { color: var(--arcilla); }
+main .portada .lead {
+  max-width: 43ch;
+  font-size: clamp(1rem,1.36vw,1.16rem);
+  line-height: 1.6;
+  font-weight: 400;
+  color: #475c73;
+}
+main .portada .btn { font-size: .98rem; padding: .8em 1.3em; }
+main .portada .btn-light,
+main .btn-success, main .btn-primary {
+  background: var(--mandarina);
+  border-color: var(--mandarina);
+  color: #152540;
+}
+main .portada .btn-light:hover,
+main :is(.btn-success,.btn-primary):is(:hover,:focus-visible) {
+  color: white;
+  background: var(--tinta);
+  border-color: var(--tinta);
+}
+main .portada .btn-outline-light { border-color: #8c9eb0; }
+main > h2::before { content: none; }
+main > h2, main h1:not(.display-5) {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: bold;
+  color: var(--tinta);
+  letter-spacing: -.04em;
+}
+main > h2 { font-size: clamp(1.8rem, 3vw, 2.55rem); margin-bottom: 1.45rem !important; }
+main > h2::after { content: ""; display: inline-block; width: .21em; height: .21em; border-radius: 50%; background: #ec733d; margin-left: .1em; }
+
+main .card:is(.tarjeta-producto,.tarjeta-servicio) {
+  padding: .55rem;
+  border-radius: 1.35rem;
+  box-shadow: 0 5px 18px #192e4d09;
+}
+main .card:is(.tarjeta-producto,.tarjeta-servicio) .foto-catalogo {
+  border-radius: .95rem;
+  border: none;
+}
+main .card.tarjeta-producto .foto-catalogo[src*="/catalogo/"] {
+  object-fit: contain;
+  background-color: #fdedc7;
+}
+main .card .card-body { padding: 1.05rem .7rem .65rem; }
+main .card .card-footer { padding: 0 .7rem .7rem; }
+main .card .card-title { font-weight: 700; letter-spacing: -.02em; color: var(--tinta); }
+main .tarjeta-producto .card-body { display: flex; align-items: flex-start; flex-direction: column; }
+main .tarjeta-producto .precio { margin-top: auto; }
+main .precio { color: var(--tinta); font-variant-numeric: tabular-nums; }
+main .badge.etiqueta { background: var(--cielo); color: #214c75; padding: .52em .8em; }
+main .tarjeta-producto .btn-success {
+  width: 100%;
+  color: var(--tinta);
+  background: #fff2e7;
+  border-color: transparent;
+  border-radius: .8rem;
+  padding-block: .72em;
+}
+main .tarjeta-producto .card-footer .btn-success::after { content: " →"; }
+main .tarjeta-producto .btn-success:is(:hover,:focus-visible) {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: white;
+}
+main :is(.form-control,.form-select) { border-color: #aab8c8; padding-block: .62rem; }
+main :is(.form-control,.form-select):focus { border-color: #315f93; box-shadow: 0 0 0 .2rem #508ace35; }
+main .table thead th { background: var(--cielo); }
+footer.pie-patitas {
+  background: var(--tinta) radial-gradient(#ffffff0d 1px, transparent 1px) 0 0 / 12px 12px;
+  border: 0;
+  color: white;
+  padding: 1.7rem 1rem !important;
+}
+@media (max-width: 991.98px) {
+  .barra-patitas .navbar-nav { gap: .25rem; }
+  .barra-patitas .navbar-nav:first-child { margin-top: .6rem; }
+  main .portada { padding-block: 2rem; }
+  main .portada h1 { font-size: 2.8rem; }
+  main .portada .btn { padding-inline: .85em; font-size: .88rem; }
+}
+@media (max-width: 767.98px) {
+  main .portada { padding: 1rem .5rem 1.5rem; margin-bottom: 1.8rem !important; }
+  main .portada::after {
+    position: static;
+    display: block;
+    width: min(100%, 25rem);
+    aspect-ratio: 560 / 450;
+    margin: 1.4rem auto 0;
+  }
+  main .portada::before { inset: 48% 0 0; }
+  main .portada .lead { margin: .95rem auto; }
+  main .portada h1 { font-size: clamp(2.45rem, 10vw, 3.25rem); }
+  main .portada .btn { font-size: .95rem; }
+  .barra-patitas .navbar-brand { font-size: 1.32rem; }
+}
+@media (max-width: 360px) {
+  .barra-patitas .navbar-brand { font-size: 1.1rem; }
+}
